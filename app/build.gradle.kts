@@ -12,10 +12,29 @@ plugins {
 }
 
 val keystoreProperties = Properties()
-val keystorePropertiesFile = rootProject.file("keystore/key.properties")
-if (keystorePropertiesFile.exists()) {
+val keystorePropertiesFile = listOf(
+    rootProject.file("keystore/key.properties"),
+    project.file("keystore/key.properties"),
+).firstOrNull { it.exists() }
+if (keystorePropertiesFile?.exists() == true) {
     keystoreProperties.load(keystorePropertiesFile.inputStream())
 }
+
+val releaseKeyAlias = keystoreProperties.getProperty("KEY_ALIAS")
+    ?: keystoreProperties.getProperty("keyAlias")
+val releaseKeyPassword = keystoreProperties.getProperty("KEY_PASSWORD")
+    ?: keystoreProperties.getProperty("keyPassword")
+val releaseStorePassword = keystoreProperties.getProperty("KEYSTORE_PASSWORD")
+    ?: keystoreProperties.getProperty("storePassword")
+val releaseStorePath = keystoreProperties.getProperty("STORE_FILE")
+    ?: keystoreProperties.getProperty("storeFile")
+val configuredReleaseStore = releaseStorePath?.let { file(it) }?.takeIf { it.isFile }
+val adjacentReleaseStore = keystorePropertiesFile?.parentFile
+    ?.resolve("release.jks")?.takeIf { it.isFile }
+val releaseStoreFile = configuredReleaseStore ?: adjacentReleaseStore
+val releaseSigningConfigured = !releaseKeyAlias.isNullOrBlank() &&
+    !releaseKeyPassword.isNullOrBlank() && !releaseStorePassword.isNullOrBlank() &&
+    releaseStoreFile != null
 
 val localProperties = Properties()
 val localPropertiesFile = project.rootProject.file("local.properties")
@@ -38,11 +57,13 @@ android {
 }
 
     signingConfigs {
-        create("release") {
-            keyAlias = keystoreProperties["KEY_ALIAS"] as String
-            keyPassword = keystoreProperties["KEY_PASSWORD"] as String
-            storePassword = keystoreProperties["KEYSTORE_PASSWORD"] as String
-            storeFile = keystoreProperties["STORE_FILE"]?.let { file(it as String) }
+        if (releaseSigningConfigured) {
+            create("release") {
+                keyAlias = requireNotNull(releaseKeyAlias)
+                keyPassword = requireNotNull(releaseKeyPassword)
+                storePassword = requireNotNull(releaseStorePassword)
+                storeFile = requireNotNull(releaseStoreFile)
+            }
         }
     }
 
@@ -54,7 +75,9 @@ android {
         }
         getByName("release") {
             isMinifyEnabled = true
-            signingConfig = signingConfigs.getByName("release")
+            if (releaseSigningConfigured) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
