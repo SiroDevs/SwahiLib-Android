@@ -1,0 +1,208 @@
+name: SwahiLib Android Release
+
+on:
+  push:
+    branches:
+      - stable
+  workflow_dispatch:
+
+concurrency:
+  group: swahilib-release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check-version:
+    name: Check release version
+    runs-on: ubuntu-latest
+    outputs:
+      should_release: ${{ steps.version.outputs.should_release }}
+      version_name: ${{ steps.version.outputs.version_name }}
+      version_code: ${{ steps.version.outputs.version_code }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Compare with latest GitHub release
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/check_release_version.sh
+
+  build-play-aab:
+    name: Build signed Play AAB
+    needs: check-version
+    if: needs.check-version.outputs.should_release == 'true'
+    runs-on: ubuntu-latest
+    env:
+      VERSION_NAME: ${{ needs.check-version.outputs.version_name }}
+      VERSION_CODE: ${{ needs.check-version.outputs.version_code }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Prepare release build
+        id: prepare
+        uses: ./.github/actions/prepare-android-release
+        with:
+          android-keystore-base64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          android-keystore-password: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          android-key-alias: ${{ secrets.ANDROID_KEY_ALIAS }}
+          android-key-password: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          google-web-client-id: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
+          paystack-secret-key: ${{ secrets.PAYSTACK_SECRET_KEY }}
+          sentry-auth-token: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          supabase-url: ${{ secrets.SUPABASE_URL }}
+          supabase-anon-key: ${{ secrets.SUPABASE_ANON_KEY }}
+
+      - name: Build signed Play AAB
+        run: ./gradlew --no-daemon :app:bundlePlayRelease
+      - name: Verify signed Play AAB
+        env:
+          EXPECTED_SHA256: ${{ steps.prepare.outputs.expected_sha256 }}
+        run: bash .github/scripts/verify_release_artifacts.sh play-aab
+
+      - name: Upload Play Store app bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: swahilib-play-aab
+          path: out/SwahiLib_${{ needs.check-version.outputs.version_name }}.aab
+          if-no-files-found: error
+      - name: Remove signing and local build configuration
+        if: always()
+        run: rm -f keystore/key.properties keystore/release.jks local.properties
+
+  build-huawei-apk:
+    name: Build signed Huawei APK
+    needs: check-version
+    if: needs.check-version.outputs.should_release == 'true'
+    runs-on: ubuntu-latest
+    env:
+      VERSION_NAME: ${{ needs.check-version.outputs.version_name }}
+      VERSION_CODE: ${{ needs.check-version.outputs.version_code }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Prepare release build
+        id: prepare
+        uses: ./.github/actions/prepare-android-release
+        with:
+          android-keystore-base64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          android-keystore-password: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          android-key-alias: ${{ secrets.ANDROID_KEY_ALIAS }}
+          android-key-password: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          google-web-client-id: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
+          paystack-secret-key: ${{ secrets.PAYSTACK_SECRET_KEY }}
+          sentry-auth-token: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          supabase-url: ${{ secrets.SUPABASE_URL }}
+          supabase-anon-key: ${{ secrets.SUPABASE_ANON_KEY }}
+
+      - name: Build signed Huawei APK
+        run: ./gradlew --no-daemon :app:assembleHuaweiRelease
+      - name: Verify signed Huawei APK
+        env:
+          EXPECTED_SHA256: ${{ steps.prepare.outputs.expected_sha256 }}
+        run: bash .github/scripts/verify_release_artifacts.sh huawei-apk
+
+      - name: Upload Huawei APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: swahilib-huawei-apk
+          path: |
+            out/SwahiLib_Huawei_${{ needs.check-version.outputs.version_name }}.apk
+            out/SwahiLib_Huawei_${{ needs.check-version.outputs.version_name }}.apk.info.txt
+          if-no-files-found: error
+      - name: Remove signing and local build configuration
+        if: always()
+        run: rm -f keystore/key.properties keystore/release.jks local.properties
+
+  publish-play:
+    name: Publish to Google Play
+    needs:
+      - check-version
+      - build-play-aab
+    if: >
+      github.ref == 'refs/heads/stable' &&
+      needs.check-version.outputs.should_release == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download app bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: swahilib-play-aab
+          path: artifacts
+      - name: Publish production release
+        uses: r0adkll/upload-google-play@v1.1.5
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.swahilib
+          releaseFiles: artifacts/SwahiLib_${{ needs.check-version.outputs.version_name }}.aab
+          tracks: production
+          status: completed
+          releaseName: SwahiLib ${{ needs.check-version.outputs.version_name }}
+
+  publish-huawei:
+    name: Publish to Huawei AppGallery
+    needs:
+      - check-version
+      - build-huawei-apk
+    if: >
+      github.ref == 'refs/heads/stable' &&
+      needs.check-version.outputs.should_release == 'true'
+    runs-on: ubuntu-latest
+    env:
+      VERSION_NAME: ${{ needs.check-version.outputs.version_name }}
+      HUAWEI_API_DOMAIN: ${{ vars.HUAWEI_API_DOMAIN || secrets.HUAWEI_API_DOMAIN || 'connect-api.cloud.huawei.com' }}
+      HUAWEI_CHINESE_MAINLAND_FLAG: ${{ vars.HUAWEI_CHINESE_MAINLAND_FLAG || secrets.HUAWEI_CHINESE_MAINLAND_FLAG }}
+      HUAWEI_APP_ID: ${{ secrets.HUAWEI_APP_ID }}
+      HUAWEI_SERVICE_ACCOUNT_JSON: ${{ secrets.HUAWEI_SERVICE_ACCOUNT_JSON }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Download Huawei APK
+        uses: actions/download-artifact@v4
+        with:
+          name: swahilib-huawei-apk
+          path: artifacts
+      - name: Submit Huawei release
+        run: >-
+          bash .github/scripts/publish_huawei.sh
+          artifacts/SwahiLib_Huawei_${{ needs.check-version.outputs.version_name }}.apk
+
+  publish-github:
+    name: Publish to GitHub Release
+    needs:
+      - check-version
+      - build-huawei-apk
+    if: >
+      github.ref == 'refs/heads/stable' &&
+      needs.check-version.outputs.should_release == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Download Huawei APK
+        uses: actions/download-artifact@v4
+        with:
+          name: swahilib-huawei-apk
+          path: artifacts
+      - name: Generate checksum
+        run: |
+          cd artifacts
+          sha256sum * > SHA256SUMS.txt
+      - name: Create release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION_NAME: ${{ needs.check-version.outputs.version_name }}
+        run: bash .github/scripts/create_release_notes.sh
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ needs.check-version.outputs.version_name }}
+          target_commitish: ${{ github.sha }}
+          name: SwahiLib v${{ needs.check-version.outputs.version_name }}
+          body_path: release-notes.md
+          files: artifacts/*
