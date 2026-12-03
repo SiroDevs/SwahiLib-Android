@@ -1,12 +1,12 @@
 package com.swahilib.core.social.client
 
 import com.swahilib.core.social.BuildConfig
-import com.swahilib.core.social.repos.SocialAuthRepo
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import io.github.jan.supabase.SupabaseClient
+import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.realtime.Realtime
@@ -20,12 +20,12 @@ object SupabaseClientModule {
 
     @Provides
     @Singleton
-    fun provideSupabaseClient(authRepo: SocialAuthRepo): SupabaseClient = createSupabaseClient(
+    fun provideSupabaseClient(): SupabaseClient = createSupabaseClient(
         supabaseUrl = BuildConfig.SupabaseKey,
         supabaseKey = BuildConfig.SupabaseAnonKey,
     ) {
         defaultSerializer = KotlinXSerializer(Json { ignoreUnknownKeys = true })
-        accessToken = { authRepo.supabaseAccessToken() }
+        install(Auth)
         install(Postgrest)
         install(Realtime)
     }

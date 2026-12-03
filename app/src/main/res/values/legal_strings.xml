@@ -1,0 +1,10 @@
+<resources>
+    <string name="privacy_agreement_title">Your privacy</string>
+    <string name="privacy_agreement_message">Before using SwahiLib, please review our Privacy Policy. It explains how SwahiLib handles information when you use its services.</string>
+    <string name="privacy_agreement_policy_heading">Privacy Policy</string>
+    <string name="privacy_agreement_policy_message">You can read the policy in your browser before deciding whether to continue.</string>
+    <string name="privacy_agreement_read_policy">Read Privacy Policy</string>
+    <string name="privacy_agreement_confirmation">By continuing, you confirm that you have read and accept the Privacy Policy.</string>
+    <string name="privacy_agreement_accept">Agree and continue</string>
+    <string name="privacy_agreement_decline">Decline and exit</string>
+</resources>

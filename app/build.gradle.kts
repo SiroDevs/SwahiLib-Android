@@ -8,14 +8,32 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     id("kotlin-parcelize")
     alias(libs.plugins.io.sentry)
-    alias(libs.plugins.google.services)
 }
 
 val keystoreProperties = Properties()
-val keystorePropertiesFile = rootProject.file("keystore/key.properties")
-if (keystorePropertiesFile.exists()) {
+val keystorePropertiesFile = listOf(
+    rootProject.file("keystore/key.properties"),
+    project.file("keystore/key.properties"),
+).firstOrNull { it.exists() }
+if (keystorePropertiesFile?.exists() == true) {
     keystoreProperties.load(keystorePropertiesFile.inputStream())
 }
+
+val releaseKeyAlias = keystoreProperties.getProperty("KEY_ALIAS")
+    ?: keystoreProperties.getProperty("keyAlias")
+val releaseKeyPassword = keystoreProperties.getProperty("KEY_PASSWORD")
+    ?: keystoreProperties.getProperty("keyPassword")
+val releaseStorePassword = keystoreProperties.getProperty("KEYSTORE_PASSWORD")
+    ?: keystoreProperties.getProperty("storePassword")
+val releaseStorePath = keystoreProperties.getProperty("STORE_FILE")
+    ?: keystoreProperties.getProperty("storeFile")
+val configuredReleaseStore = releaseStorePath?.let { file(it) }?.takeIf { it.isFile }
+val adjacentReleaseStore = keystorePropertiesFile?.parentFile
+    ?.resolve("release.jks")?.takeIf { it.isFile }
+val releaseStoreFile = configuredReleaseStore ?: adjacentReleaseStore
+val releaseSigningConfigured = !releaseKeyAlias.isNullOrBlank() &&
+    !releaseKeyPassword.isNullOrBlank() && !releaseStorePassword.isNullOrBlank() &&
+    releaseStoreFile != null
 
 val localProperties = Properties()
 val localPropertiesFile = project.rootProject.file("local.properties")
@@ -28,8 +46,8 @@ android {
 
     defaultConfig {
         applicationId = "com.swahilib"
-        versionCode = 195
-        versionName = "1.0.195"
+        versionCode = 200
+        versionName = "1.0.200"
         minSdk = 26
         targetSdk = 37
 
@@ -37,12 +55,30 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 }
 
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("play") {
+            dimension = "distribution"
+            buildConfigField("boolean", "REQUIRE_PRIVACY_AGREEMENT", "false")
+        }
+        create("huawei") {
+            dimension = "distribution"
+            buildConfigField("boolean", "REQUIRE_PRIVACY_AGREEMENT", "true")
+        }
+        create("fdroid") {
+            dimension = "distribution"
+            buildConfigField("boolean", "REQUIRE_PRIVACY_AGREEMENT", "false")
+        }
+    }
+
     signingConfigs {
-        create("release") {
-            keyAlias = keystoreProperties["KEY_ALIAS"] as String
-            keyPassword = keystoreProperties["KEY_PASSWORD"] as String
-            storePassword = keystoreProperties["KEYSTORE_PASSWORD"] as String
-            storeFile = keystoreProperties["STORE_FILE"]?.let { file(it as String) }
+        if (releaseSigningConfigured) {
+            create("release") {
+                keyAlias = requireNotNull(releaseKeyAlias)
+                keyPassword = requireNotNull(releaseKeyPassword)
+                storePassword = requireNotNull(releaseStorePassword)
+                storeFile = requireNotNull(releaseStoreFile)
+            }
         }
     }
 
@@ -54,7 +90,9 @@ android {
         }
         getByName("release") {
             isMinifyEnabled = true
-            signingConfig = signingConfigs.getByName("release")
+            if (releaseSigningConfigured) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -148,15 +186,6 @@ dependencies {
     implementation(libs.androidx.work.runtime)
     implementation(libs.androidx.hilt.work)
     ksp(libs.androidx.hilt.compiler)
-
-    // Google Sign-In (Credential Manager)
-    implementation(libs.androidx.credentials)
-    implementation(libs.androidx.credentials.play.services.auth)
-    implementation(libs.google.identity.googleid)
-
-    // Firebase Auth
-    implementation(platform(libs.firebase.bom))
-    implementation(libs.firebase.auth)
 
     // Testing
     testImplementation(libs.junit)

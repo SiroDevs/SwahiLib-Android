@@ -1,4 +1,4 @@
-package com.swahilib.feature.home.view.components
+package com.swahilib.feature.home.view.components.actions
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi

@@ -1,4 +1,4 @@
-package com.swahilib.feature.home.view.components
+package com.swahilib.feature.home.view.components.items
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row
