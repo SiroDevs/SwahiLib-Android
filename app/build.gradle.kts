@@ -56,6 +56,22 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 }
 
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("play") {
+            dimension = "distribution"
+            buildConfigField("boolean", "REQUIRE_PRIVACY_AGREEMENT", "false")
+        }
+        create("huawei") {
+            dimension = "distribution"
+            buildConfigField("boolean", "REQUIRE_PRIVACY_AGREEMENT", "true")
+        }
+        create("fdroid") {
+            dimension = "distribution"
+            buildConfigField("boolean", "REQUIRE_PRIVACY_AGREEMENT", "false")
+        }
+    }
+
     signingConfigs {
         if (releaseSigningConfigured) {
             create("release") {

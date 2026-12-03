@@ -57,8 +57,10 @@ class MainActivity : ComponentActivity() {
                 AppNavHost(
                     themeRepo = themeRepo,
                     prefsRepo = prefsRepo,
+                    mainViewModel = mainViewModel,
                     deepLinkRoute = deepLinkRoute,
-                    onDeepLinkConsumed = { deepLinkRouteState.value = null }
+                    onDeepLinkConsumed = { deepLinkRouteState.value = null },
+                    onExit = { finishAndRemoveTask() },
                 )
             }
         }
