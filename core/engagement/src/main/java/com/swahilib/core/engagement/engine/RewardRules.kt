@@ -30,7 +30,7 @@ object RewardRules {
         ChallengeScope.WEEKLY -> activityXpTotal / 3
         ChallengeScope.MONTHLY -> activityXpTotal / 2
         ChallengeScope.PRACTICE -> 0
-        ChallengeScope.SEASONAL -> (activityXpTotal * 0.75f).toInt() // limited-time, so generous
+        ChallengeScope.SEASONAL -> (activityXpTotal * 0.75f).toInt()
     }
 
     fun challengeCompletionCoins(scope: ChallengeScope): Int = when (scope) {

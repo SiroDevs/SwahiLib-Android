@@ -1,27 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="matcher_tagline">Rearrange the letters to form a different Swahili word.</string>
+    <string name="matcher_tagline">Panga upya herufi ili kuunda neno tofauti la Kiswahili.</string>
     <string-array name="matcher_instructions">
-        <item>Tap the letters in the right order to form a different word from the one shown.</item>
-        <item>Stuck? Tap Hint to see one meaning of the hidden word. A hint also appears after two wrong tries and halves the points for that word.</item>
-        <item>Every level gives you a time limit per word. Longer words unlock as you move up the levels.</item>
+        <item>Gusa herufi kwa mpangilio sahihi ili kuunda neno tofauti na lile linaloonyeshwa.</item>
+        <item>Umekwama? Gusa Kidokezo ili kuona maana moja ya neno lililofichwa. Kidokezo pia huonekana baada ya kujaribu vibaya mara mbili, na hupunguza alama za neno hilo kwa nusu.</item>
+        <item>Kila ngazi inakupa kikomo cha muda kwa kila neno. Maneno marefu zaidi hufunguka kadiri unavyopanda viwango.</item>
     </string-array>
-    <string name="matcher_start">Start playing</string>
-    <string name="matcher_word_progress">Word %1$d/%2$d</string>
-    <string name="matcher_rearrange">Rearrange these letters into another word</string>
-    <string name="matcher_hint_label">Hint: %1$s</string>
-    <string name="matcher_answer_label">Answer: %1$s</string>
-    <string name="matcher_hint">Hint</string>
-    <string name="matcher_undo">Undo</string>
-    <string name="matcher_clear">Clear</string>
-    <string name="matcher_continue">Continue</string>
-    <string name="matcher_feedback_wrong">That word is not in the catalogue. Try again.</string>
-    <string name="matcher_feedback_same">That is the same word. Find a different one.</string>
-    <string name="matcher_empty">Not enough words for this game yet.</string>
-    <string name="matcher_headline_perfect">🎉 You matched them all!</string>
-    <string name="matcher_headline_done">All done!</string>
-    <string name="matcher_stat_matched">%1$d/%2$d matched</string>
-    <string name="matcher_level_unlocked">New level unlocked!</string>
+    <string name="matcher_start">Anza kucheza</string>
+    <string name="matcher_word_progress">Neno %1$d/%2$d</string>
+    <string name="matcher_rearrange">Panga upya herufi hizi ili kuunda neno lingine</string>
+    <string name="matcher_hint_label">Kidokezo: %1$s</string>
+    <string name="matcher_answer_label">Jibu: %1$s</string>
+    <string name="matcher_hint">Kidokezo</string>
+    <string name="matcher_undo">Tendua</string>
+    <string name="matcher_clear">Futa</string>
+    <string name="matcher_continue">Endelea</string>
+    <string name="matcher_feedback_wrong">Neno hilo halipo kwenye orodha. Jaribu tena.</string>
+    <string name="matcher_feedback_same">Hilo ni neno lilelile. Tafuta nyingine.</string>
+    <string name="matcher_empty">Hakuna maneno ya kutosha kwa mchezo huu kwa sasa.</string>
+    <string name="matcher_headline_perfect">🎉 Umelinganisha yote!</string>
+    <string name="matcher_headline_done">Imekamilika!</string>
+    <string name="matcher_stat_matched">%1$d/%2$d zimelinganishwa</string>
+    <string name="matcher_level_unlocked">Kiwango kipya imefunguliwa!</string>
     <string name="matcher_review_pair">%1$s → %2$s</string>
-    <string name="matcher_event_title">Linganisha game</string>
+    <string name="matcher_event_title">Mchezo wa kulinganisha</string>
 </resources>
