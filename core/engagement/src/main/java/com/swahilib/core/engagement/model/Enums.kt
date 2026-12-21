@@ -13,6 +13,7 @@ enum class ActivityType {
     SPELLING_CHALLENGE,
     PROVERB_CHALLENGE,
     HANGMAN,
+    matcher,
     DAILY_READ,
     STREAK_VISIT,
     CUSTOM,

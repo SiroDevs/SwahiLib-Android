@@ -16,6 +16,7 @@ import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.AccessibilityNew
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material.icons.filled.ManageSearch
 import androidx.compose.material.icons.filled.Quiz
 import androidx.compose.material.icons.filled.Spellcheck
@@ -26,11 +27,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
+import com.swahilib.core.common.R
 import com.swahilib.core.common.utils.Routes
 import com.swahilib.core.ui.components.action.TileAction
 import com.swahilib.core.ui.components.action.TileActionCard
@@ -72,7 +75,12 @@ fun HomeEngage(navController: NavHostController) {
                 modifier = Modifier.padding(top = 8.dp)
             )
 
-            gameTiles.chunked(2).forEach { row ->
+            val allGameTiles = gameTiles + TileAction(
+                stringResource(R.string.game_matcher_title),
+                Icons.Default.Shuffle,
+                Routes.matchFinderFreeplay(),
+            )
+            allGameTiles.chunked(2).forEach { row ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),

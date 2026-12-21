@@ -16,7 +16,7 @@ class RecommendationEngine @Inject constructor(
 ) {
     companion object {
         private val ALL_TYPES = listOf(
-            "QUIZ", "WORD_BUILDER", "SENTENCE_BUILDER", "SPELLING", "CROSSWORD", "SUDOKU", "PROVERB", "HANGMAN",
+            "QUIZ", "WORD_BUILDER", "SENTENCE_BUILDER", "SPELLING", "CROSSWORD", "SUDOKU", "PROVERB", "HANGMAN", "MATCHER",
         )
         private const val REASON_WEAK = "Boresha ustadi wako - hii ndiyo eneo lenye changamoto zaidi kwa sasa"
         private const val REASON_NEW = "Bado hujajaribu mchezo huu - jipe changamoto mpya!"

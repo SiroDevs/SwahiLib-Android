@@ -194,6 +194,13 @@ object Routes {
 
     fun hangmanFreeplay(difficulty: String = "BEGINNER"): String = "hangman?difficulty=$difficulty"
 
+    const val MATCHER = "matcher?challengeId={challengeId}&activityId={activityId}&difficulty={difficulty}"
+
+    fun matchFinder(challengeId: String, activityId: String, difficulty: String): String =
+        "matcher?challengeId=$challengeId&activityId=$activityId&difficulty=$difficulty"
+
+    fun matchFinderFreeplay(difficulty: String = "BEGINNER"): String = "matcher?difficulty=$difficulty"
+
     const val DAILY_CONTENT_TYPE_WORD = "word"
     const val DAILY_CONTENT_TYPE_PROVERB = "proverb"
     const val DAILY_CONTENT_HISTORY = "daily_content_history/{type}"

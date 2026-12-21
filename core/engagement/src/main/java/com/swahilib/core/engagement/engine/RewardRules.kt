@@ -19,6 +19,7 @@ object RewardRules {
             ActivityType.PROVERB_CHALLENGE -> 25
             ActivityType.CROSSWORD -> 30
             ActivityType.HANGMAN -> 20
+            ActivityType.MATCHER -> 20
             ActivityType.CUSTOM -> 10
         }
         return (base * difficultyMultiplier(difficulty)).toInt()
