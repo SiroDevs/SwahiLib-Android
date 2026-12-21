@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="matcher_tagline">Panga upya herufi ili kuunda neno tofauti la Kiswahili.</string>
+    <string-array name="matcher_instructions">
+        <item>Gusa herufi kwa mpangilio sahihi ili kuunda neno tofauti na lile linaloonyeshwa.</item>
+        <item>Umekwama? Gusa Kidokezo ili kuona maana moja ya neno lililofichwa. Kidokezo pia huonekana baada ya kujaribu vibaya mara mbili, na hupunguza alama za neno hilo kwa nusu.</item>
+        <item>Kila ngazi inakupa kikomo cha muda kwa kila neno. Maneno marefu zaidi hufunguka kadiri unavyopanda viwango.</item>
+    </string-array>
+    <string name="matcher_start">Anza kucheza</string>
+    <string name="matcher_word_progress">Neno %1$d/%2$d</string>
+    <string name="matcher_rearrange">Panga upya herufi hizi ili kuunda neno lingine</string>
+    <string name="matcher_hint_label">Kidokezo: %1$s</string>
+    <string name="matcher_answer_label">Jibu: %1$s</string>
+    <string name="matcher_hint">Kidokezo</string>
+    <string name="matcher_undo">Tendua</string>
+    <string name="matcher_clear">Futa</string>
+    <string name="matcher_continue">Endelea</string>
+    <string name="matcher_feedback_wrong">Neno hilo halipo kwenye orodha. Jaribu tena.</string>
+    <string name="matcher_feedback_same">Hilo ni neno lilelile. Tafuta nyingine.</string>
+    <string name="matcher_empty">Hakuna maneno ya kutosha kwa mchezo huu kwa sasa.</string>
+    <string name="matcher_headline_perfect">🎉 Umelinganisha yote!</string>
+    <string name="matcher_headline_done">Imekamilika!</string>
+    <string name="matcher_stat_matched">%1$d/%2$d zimelinganishwa</string>
+    <string name="matcher_level_unlocked">Kiwango kipya imefunguliwa!</string>
+    <string name="matcher_review_pair">%1$s → %2$s</string>
+    <string name="matcher_event_title">Mchezo wa kulinganisha</string>
+</resources>

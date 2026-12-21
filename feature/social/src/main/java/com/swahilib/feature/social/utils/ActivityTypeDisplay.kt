@@ -1,5 +1,8 @@
 package com.swahilib.feature.social.utils
 
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import com.swahilib.core.common.R
 import com.swahilib.core.common.utils.Routes
 import com.swahilib.core.engagement.model.ActivityType
 
@@ -13,8 +16,10 @@ val challengeableActivityTypes = listOf(
     ActivityType.SUDOKU,
     ActivityType.PROVERB_CHALLENGE,
     ActivityType.HANGMAN,
+    ActivityType.MATCHER,
 )
 
+@Composable
 fun titleFor(type: ActivityType): String = when (type) {
     ActivityType.VOCABULARY_QUIZ -> "Jaribio la Msamiati"
     ActivityType.WORD_BUILDER -> "Jenga Maneno"
@@ -24,6 +29,7 @@ fun titleFor(type: ActivityType): String = when (type) {
     ActivityType.SUDOKU -> "Sudoku"
     ActivityType.PROVERB_CHALLENGE -> "Changamoto ya Methali"
     ActivityType.HANGMAN -> "Hangman"
+    ActivityType.MATCHER -> stringResource(R.string.game_matcher_title)
     ActivityType.DAILY_READ, ActivityType.STREAK_VISIT, ActivityType.CUSTOM -> type.name
 }
 
@@ -37,6 +43,7 @@ fun freeplayRouteFor(type: ActivityType): String = when (type) {
     ActivityType.CROSSWORD -> Routes.crosswordFreeplay()
     ActivityType.SUDOKU -> Routes.wordSearchFreeplay()
     ActivityType.HANGMAN -> Routes.hangmanFreeplay()
+    ActivityType.MATCHER -> Routes.matchFinderFreeplay()
     ActivityType.DAILY_READ, ActivityType.STREAK_VISIT, ActivityType.CUSTOM -> Routes.quizFreeplay()
 }
 

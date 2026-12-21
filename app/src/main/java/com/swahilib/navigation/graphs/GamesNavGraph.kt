@@ -13,6 +13,8 @@ import com.swahilib.feature.crossword.view.screen.CrosswordScreen
 import com.swahilib.feature.crossword.viewmodel.CrosswordViewModel
 import com.swahilib.feature.hangman.view.screen.HangmanScreen
 import com.swahilib.feature.hangman.viewmodel.HangmanViewModel
+import com.swahilib.feature.matcher.view.screen.MatchFinderScreen
+import com.swahilib.feature.matcher.viewmodel.MatchFinderViewModel
 import com.swahilib.feature.quiz.view.screen.QuizScreen
 import com.swahilib.feature.quiz.viewmodel.QuizContentSource
 import com.swahilib.feature.quiz.viewmodel.QuizViewModel
@@ -179,6 +181,27 @@ fun NavGraphBuilder.gamesGraph(navController: NavHostController) {
             Difficulty.valueOf(backStackEntry.arguments?.getString("difficulty") ?: "BEGINNER")
         }.getOrDefault(Difficulty.BEGINNER)
         HangmanScreen(
+            navController = navController,
+            viewModel = viewModel,
+            challengeId = backStackEntry.arguments?.getString("challengeId"),
+            activityId = backStackEntry.arguments?.getString("activityId"),
+            difficulty = difficulty,
+        )
+    }
+
+    composable(
+        route = Routes.MATCHER,
+        arguments = listOf(
+            navArgument("challengeId") { type = NavType.StringType; nullable = true; defaultValue = null },
+            navArgument("activityId") { type = NavType.StringType; nullable = true; defaultValue = null },
+            navArgument("difficulty") { type = NavType.StringType; defaultValue = "BEGINNER" },
+        ),
+    ) { backStackEntry ->
+        val viewModel: MatchFinderViewModel = hiltViewModel()
+        val difficulty = runCatching {
+            Difficulty.valueOf(backStackEntry.arguments?.getString("difficulty") ?: "BEGINNER")
+        }.getOrDefault(Difficulty.BEGINNER)
+        MatchFinderScreen(
             navController = navController,
             viewModel = viewModel,
             challengeId = backStackEntry.arguments?.getString("challengeId"),

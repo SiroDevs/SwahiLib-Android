@@ -189,6 +189,10 @@ jobs:
         with:
           name: swahilib-huawei-apk
           path: artifacts
+      - name: Name GitHub release APK
+        run: >-
+          mv artifacts/SwahiLib_Huawei_${{ needs.check-version.outputs.version_name }}.apk
+          artifacts/SwahiLib_${{ needs.check-version.outputs.version_name }}.apk
       - name: Generate checksum
         run: |
           cd artifacts

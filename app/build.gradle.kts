@@ -46,8 +46,8 @@ android {
 
     defaultConfig {
         applicationId = "com.swahilib"
-        versionCode = 200
-        versionName = "1.0.200"
+        versionCode = 201
+        versionName = "1.0.201"
         minSdk = 26
         targetSdk = 37
 
@@ -165,6 +165,7 @@ dependencies {
     implementation(project(":feature:crossword"))
     implementation(project(":feature:sudoku"))
     implementation(project(":feature:hangman"))
+    implementation(project(":feature:matcher"))
 
     // Android Room
     implementation(libs.androidx.room.runtime)

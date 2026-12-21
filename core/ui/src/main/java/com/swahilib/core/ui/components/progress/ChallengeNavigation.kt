@@ -8,8 +8,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.swahilib.core.common.R
 import com.swahilib.core.common.utils.Routes
 import com.swahilib.core.engagement.engine.ActivityRecommendation
 import com.swahilib.core.engagement.model.ActivityType
@@ -34,9 +36,12 @@ fun routeForChallengeActivity(challenge: Challenge, activity: ChallengeActivity)
             Routes.wordSearch(challenge.id, activity.id, challenge.difficulty.name)
         ActivityType.HANGMAN ->
             Routes.hangman(challenge.id, activity.id, challenge.difficulty.name)
+        ActivityType.MATCHER ->
+            Routes.matchFinder(challenge.id, activity.id, challenge.difficulty.name)
         ActivityType.DAILY_READ, ActivityType.STREAK_VISIT, ActivityType.CUSTOM -> null
     }
 
+@Composable
 fun routeAndTitleFor(type: String): Pair<String, String> = when (type) {
     "QUIZ" -> Routes.quizFreeplay() to "Jaribio la Msamiati"
     "WORD_BUILDER" -> Routes.wordBuilderFreeplay() to "Jenga Maneno"
@@ -46,6 +51,7 @@ fun routeAndTitleFor(type: String): Pair<String, String> = when (type) {
     "SUDOKU" -> Routes.wordSearchFreeplay() to "Sudoku"
     "PROVERB" -> Routes.quizFreeplay(source = "PROVERBS") to "Changamoto ya Methali"
     "HANGMAN" -> Routes.hangmanFreeplay() to "Hangman"
+    "MATCHER" -> Routes.matchFinderFreeplay() to stringResource(R.string.game_matcher_title)
     else -> Routes.quizFreeplay() to "Jaribio la Msamiati"
 }
 

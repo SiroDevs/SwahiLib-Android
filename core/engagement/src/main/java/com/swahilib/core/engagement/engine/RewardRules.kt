@@ -19,6 +19,7 @@ object RewardRules {
             ActivityType.PROVERB_CHALLENGE -> 25
             ActivityType.CROSSWORD -> 30
             ActivityType.HANGMAN -> 20
+            ActivityType.MATCHER -> 20
             ActivityType.CUSTOM -> 10
         }
         return (base * difficultyMultiplier(difficulty)).toInt()
@@ -29,7 +30,7 @@ object RewardRules {
         ChallengeScope.WEEKLY -> activityXpTotal / 3
         ChallengeScope.MONTHLY -> activityXpTotal / 2
         ChallengeScope.PRACTICE -> 0
-        ChallengeScope.SEASONAL -> (activityXpTotal * 0.75f).toInt() // limited-time, so generous
+        ChallengeScope.SEASONAL -> (activityXpTotal * 0.75f).toInt()
     }
 
     fun challengeCompletionCoins(scope: ChallengeScope): Int = when (scope) {
