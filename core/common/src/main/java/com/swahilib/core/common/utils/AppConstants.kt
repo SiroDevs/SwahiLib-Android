@@ -71,6 +71,8 @@ object PrefConstants {
     // ── Game audio ──
     const val GAME_MUSIC_ENABLED = "game_music_enabled"
     const val GAME_SFX_ENABLED = "game_sfx_enabled"
+    const val GAME_AUTO_ADVANCE = "game_auto_advance"
+    const val GAME_ALWAYS_SHOW_HINTS = "game_always_show_hints"
 
     // ── Notification permission nag ──
     const val NOTIF_NAG_LAST_SHOWN_AT = "notif_nag_last_shown_at"

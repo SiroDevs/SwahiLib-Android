@@ -17,6 +17,7 @@ import com.swahilib.core.games.generator.SentenceGenerator
 import com.swahilib.core.games.model.SentenceQuestion
 import com.swahilib.core.ui.components.game.GameLevelUiModel
 import com.swahilib.core.ui.components.game.GameSound
+import com.swahilib.core.ui.components.game.GamePace
 import com.swahilib.core.ui.components.game.GameSoundPlayer
 import com.swahilib.feature.sentence_builder.utils.SentenceSnapshot
 import com.swahilib.feature.sentence_builder.utils.SentenceUiState
@@ -35,6 +36,7 @@ class SentenceBuilderViewModel @Inject constructor(
     private val engageRepo: EngagementRepo,
     private val gameProgressRepo: GameProgressRepo,
     val soundPlayer: GameSoundPlayer,
+    val gamePace: GamePace,
 ) : ViewModel() {
 
     private val gameType = StatisticsEngine.EventType.SENTENCE_BUILDER.name

@@ -2,13 +2,13 @@
 <resources>
     <string name="matcher_tagline">Panga upya herufi ili kuunda neno tofauti la Kiswahili.</string>
     <string-array name="matcher_instructions">
-        <item>Gusa herufi kwa mpangilio sahihi ili kuunda neno tofauti na lile linaloonyeshwa.</item>
-        <item>Umekwama? Gusa Kidokezo ili kuona maana moja ya neno lililofichwa. Kidokezo pia huonekana baada ya kujaribu vibaya mara mbili, na hupunguza alama za neno hilo kwa nusu.</item>
+        <item>Maana ya neno lililoonyeshwa iko juu. Gusa herufi za neno hilo kwa mpangilio sahihi ili kuunda neno tofauti.</item>
+        <item>Umekwama? Kitufe cha Kidokezo huonekana muda unapokaribia kuisha, au kila wakati ukiwasha Vidokezo kwenye mipangilio. Hukuonyesha maana moja ya neno lililofichwa; pia huonekana baada ya makosa mawili na hupunguza alama za neno hilo kwa nusu.</item>
         <item>Kila ngazi inakupa kikomo cha muda kwa kila neno. Maneno marefu zaidi hufunguka kadiri unavyopanda viwango.</item>
     </string-array>
     <string name="matcher_start">Anza kucheza</string>
     <string name="matcher_word_progress">Neno %1$d/%2$d</string>
-    <string name="matcher_rearrange">Panga upya herufi hizi ili kuunda neno lingine</string>
+    <string name="matcher_rearrange">Gusa herufi za neno hili ili kuunda neno lingine</string>
     <string name="matcher_hint_label">Kidokezo: %1$s</string>
     <string name="matcher_answer_label">Jibu: %1$s</string>
     <string name="matcher_hint">Kidokezo</string>
@@ -24,4 +24,5 @@
     <string name="matcher_level_unlocked">Kiwango kipya imefunguliwa!</string>
     <string name="matcher_review_pair">%1$s → %2$s</string>
     <string name="matcher_event_title">Mchezo wa kulinganisha</string>
+    <string name="matcher_prompt_meaning">Maana: %1$s</string>
 </resources>

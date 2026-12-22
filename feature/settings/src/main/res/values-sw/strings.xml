@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_pace_section">Kasi ya Kucheza</string>
+    <string name="game_pace_own_title">Kasi yangu mwenyewe</string>
+    <string name="game_pace_own_subtitle">Bonyeza Endelea mwenyewe kwenda swali linalofuata</string>
+    <string name="game_pace_game_title">Kasi ya mchezo</string>
+    <string name="game_pace_game_subtitle">Mchezo unaendelea wenyewe ukimaliza kazi, kama kuchagua herufi zote za neno</string>
+    <string name="game_hints_title">Vidokezo</string>
+    <string name="game_hints_subtitle">Vikizimwa, kitufe cha Kidokezo huonekana na kumetameta tu katika sekunde 20 za mwisho za swali</string>
+</resources>

@@ -27,6 +27,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.swahilib.core.ui.components.game.AndroidPauseOverlay
+import com.swahilib.core.ui.components.game.GamePace
+import com.swahilib.core.ui.components.game.HintButton
 import com.swahilib.core.ui.components.game.LetterTile
 import com.swahilib.feature.matcher.R
 import com.swahilib.feature.matcher.utils.MatchFeedback
@@ -40,6 +42,7 @@ fun PlayingMatchFinder(
     onClear: () -> Unit,
     onHint: () -> Unit,
     onTogglePause: () -> Unit,
+    gamePace: GamePace,
 ) {
     val round = state.round
     val inputEnabled = !round.isOver && !state.paused
@@ -62,30 +65,40 @@ fun PlayingMatchFinder(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(12.dp))
-            BigWordCard(round.prompt.text, MaterialTheme.colorScheme.primaryContainer)
-            Spacer(Modifier.height(12.dp))
-            BigWordCard(slotsText(state), MaterialTheme.colorScheme.surfaceContainerHigh)
-            FeedbackLine(state.feedback)
-            Spacer(Modifier.height(12.dp))
-            HelpLine(state)
-            Spacer(Modifier.height(20.dp))
+            Text(
+                stringResource(R.string.matcher_prompt_meaning, round.prompt.definition),
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            Spacer(Modifier.height(16.dp))
 
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                round.scrambledLetters.forEachIndexed { index, letter ->
+                round.letters.forEachIndexed { index, letter ->
                     val used = index in state.pickedIndices
                     LetterTile(letter, used, enabled = inputEnabled && !used, onClick = { onPick(index) })
                 }
             }
+            Spacer(Modifier.height(16.dp))
+            BigWordCard(slotsText(state), MaterialTheme.colorScheme.surfaceContainerHigh)
+            FeedbackLine(state.feedback)
+            Spacer(Modifier.height(12.dp))
+            HelpLine(state)
             Spacer(Modifier.height(20.dp))
 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onUndo, Modifier.weight(1f), enabled = inputEnabled) { Text(stringResource(R.string.matcher_undo)) }
                 OutlinedButton(onClear, Modifier.weight(1f), enabled = inputEnabled) { Text(stringResource(R.string.matcher_clear)) }
-                OutlinedButton(onHint, Modifier.weight(1f), enabled = inputEnabled && !round.hintShown) { Text(stringResource(R.string.matcher_hint)) }
+                HintButton(
+                    label = stringResource(R.string.matcher_hint),
+                    gamePace = gamePace,
+                    secondsRemaining = state.secondsRemaining,
+                    available = inputEnabled && !round.hintShown,
+                    onClick = onHint,
+                    modifier = Modifier.weight(1f),
+                )
             }
         }
         AndroidPauseOverlay(visible = state.paused, onResume = onTogglePause)
@@ -121,13 +134,12 @@ private fun FeedbackLine(feedback: MatchFeedback) {
     )
 }
 
-// Shows the hint while playing, then the answer or its meaning once the round is over.
+// Shows the hint while playing and the answer on timeout; a solved word's meaning waits for the review.
 @Composable
 private fun HelpLine(state: MatchFinderUiState.Playing) {
     val round = state.round
     val text = when {
         round.timedOut -> stringResource(R.string.matcher_answer_label, round.answers.joinToString(" / ") { it.text })
-        round.isSolved -> round.answers.first { it.text == round.solvedWith }.definition
         round.hintShown -> stringResource(R.string.matcher_hint_label, round.hint)
         else -> return
     }
@@ -137,6 +149,6 @@ private fun HelpLine(state: MatchFinderUiState.Playing) {
 private fun slotsText(state: MatchFinderUiState.Playing): String {
     val round = state.round
     if (round.isSolved) return round.solvedWith.orEmpty()
-    val letters = state.assembled.toList() + List(round.scrambledLetters.size - state.pickedIndices.size) { '_' }
+    val letters = state.assembled.toList() + List(round.letters.size - state.pickedIndices.size) { '_' }
     return letters.joinToString(" ")
 }

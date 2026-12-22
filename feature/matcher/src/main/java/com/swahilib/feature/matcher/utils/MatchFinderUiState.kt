@@ -27,7 +27,7 @@ sealed interface MatchFinderUiState {
         val paused: Boolean = false,
     ) : MatchFinderUiState {
         val round: MatchFinderRound get() = rounds[index]
-        val assembled: String get() = pickedIndices.map { round.scrambledLetters[it] }.joinToString("")
+        val assembled: String get() = pickedIndices.map { round.letters[it] }.joinToString("")
     }
 
     data class Finished(
