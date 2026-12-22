@@ -32,11 +32,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
+import com.swahilib.core.common.utils.Routes
 import com.swahilib.core.common.utils.Instructions
 import com.swahilib.core.engagement.model.Difficulty
-import com.swahilib.core.ui.components.action.AppTopBar
 import com.swahilib.core.ui.components.game.AutoAdvanceDelay
 import com.swahilib.core.ui.components.game.AutoAdvanceEffect
+import com.swahilib.core.ui.components.game.GameAppTopBar
 import com.swahilib.core.ui.components.game.GameBottomBar
 import com.swahilib.core.ui.components.game.GameExitDialog
 import com.swahilib.core.ui.components.game.GameFinished
@@ -94,6 +95,7 @@ fun HangmanScreen(
         )
     }
 
+    val openSettings = { navController.navigate(Routes.SETTINGS_GAMES) }
     Scaffold(
         topBar = {
             when (val s = state) {
@@ -104,13 +106,11 @@ fun HangmanScreen(
                     livePoints = s.livePoints,
                     onBack = { showExit = true },
                     onRefresh = { showRestart = true },
+                    onSettings = { if (!s.paused) viewModel.togglePause(); openSettings() },
                     isPractice = s.practice,
                 )
 
-                else -> AppTopBar(
-                    title = "Hangman",
-                    showGoBack = true,
-                    onNavIconClick = { navController.popBackStack() })
+                else -> GameAppTopBar("Hangman", onBack = { navController.popBackStack() }, onSettings = openSettings)
             }
         },
         bottomBar = {

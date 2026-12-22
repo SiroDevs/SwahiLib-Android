@@ -20,12 +20,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
+import com.swahilib.core.common.utils.Routes
 import com.swahilib.core.engagement.model.Difficulty
 import com.swahilib.core.games.model.QuizFormat
-import com.swahilib.core.ui.components.action.AppTopBar
 import com.swahilib.core.ui.components.game.CelebrationOverlay
 import com.swahilib.core.ui.components.game.AutoAdvanceDelay
 import com.swahilib.core.ui.components.game.AutoAdvanceEffect
+import com.swahilib.core.ui.components.game.GameAppTopBar
 import com.swahilib.core.ui.components.game.GameBottomBar
 import com.swahilib.core.ui.components.game.GameExitDialog
 import com.swahilib.core.ui.components.game.GameRestartDialog
@@ -114,6 +115,7 @@ fun QuizScreen(
         )
     }
 
+    val openSettings = { navController.navigate(Routes.SETTINGS_GAMES) }
     Scaffold(
         topBar = {
             when (val s = state) {
@@ -124,12 +126,10 @@ fun QuizScreen(
                     livePoints = s.livePoints,
                     onBack = { showExit = true },
                     onRefresh = { showRestart = true },
+                    onSettings = { if (!s.paused) viewModel.togglePause(); openSettings() },
                 )
 
-                else -> AppTopBar(
-                    title = title,
-                    showGoBack = true,
-                    onNavIconClick = { navController.popBackStack() })
+                else -> GameAppTopBar(title, onBack = { navController.popBackStack() }, onSettings = openSettings)
             }
         },
         bottomBar = {

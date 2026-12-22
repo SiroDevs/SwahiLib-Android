@@ -34,11 +34,12 @@ import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
+import com.swahilib.core.common.utils.Routes
 import com.swahilib.core.common.R as CommonR
 import com.swahilib.core.engagement.model.Difficulty
-import com.swahilib.core.ui.components.action.AppTopBar
 import com.swahilib.core.ui.components.game.AutoAdvanceDelay
 import com.swahilib.core.ui.components.game.AutoAdvanceEffect
+import com.swahilib.core.ui.components.game.GameAppTopBar
 import com.swahilib.core.ui.components.game.GameBottomBar
 import com.swahilib.core.ui.components.game.GameExitDialog
 import com.swahilib.core.ui.components.game.GameFinished
@@ -73,13 +74,8 @@ fun MatchFinderScreen(
 
     val isPlaying = state is MatchFinderUiState.Playing
     val playing = state as? MatchFinderUiState.Playing
-    AutoAdvanceEffect(
-        gamePace = viewModel.gamePace,
-        ready = playing != null && playing.round.isOver && !playing.paused,
-        stepKey = playing?.index,
-        delayMs = if (playing?.round?.isSolved == true) AutoAdvanceDelay.RESULT else AutoAdvanceDelay.REVEAL,
-        onAdvance = viewModel::continueToNext,
-    )
+    val advanceDelay = if (playing?.round?.isSolved == true) AutoAdvanceDelay.RESULT else AutoAdvanceDelay.REVEAL
+    AutoAdvanceEffect(viewModel.gamePace, playing?.round?.isOver == true && !playing.paused, playing?.index, advanceDelay, viewModel::continueToNext)
     BackHandler(enabled = isPlaying) { showExit = true }
 
     if (showRestart) {
@@ -96,6 +92,7 @@ fun MatchFinderScreen(
         )
     }
 
+    val openSettings = { navController.navigate(Routes.SETTINGS_GAMES) }
     Scaffold(
         topBar = {
             when (val s = state) {
@@ -106,9 +103,10 @@ fun MatchFinderScreen(
                     livePoints = s.livePoints,
                     onBack = { showExit = true },
                     onRefresh = { showRestart = true },
+                    onSettings = { if (!s.paused) viewModel.togglePause(); openSettings() },
                     isPractice = s.practice,
                 )
-                else -> AppTopBar(title = title, showGoBack = true, onNavIconClick = { navController.popBackStack() })
+                else -> GameAppTopBar(title, onBack = { navController.popBackStack() }, onSettings = openSettings)
             }
         },
         bottomBar = {

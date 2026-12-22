@@ -40,6 +40,7 @@ fun GameTopBar(
     onBack: () -> Unit,
     onRefresh: () -> Unit,
     onKill: () -> Unit = onBack,
+    onSettings: (() -> Unit)? = null,
     previousPoints: Int? = null,
     livePoints: Int = 0,
     isPractice: Boolean = false,
@@ -115,6 +116,7 @@ fun GameTopBar(
                     }
                 }
             }
+            onSettings?.let { GameSettingsAction(it) }
             IconButton(onClick = onRefresh) {
                 Icon(imageVector = Icons.Default.Refresh, contentDescription = "Anza Upya")
             }
