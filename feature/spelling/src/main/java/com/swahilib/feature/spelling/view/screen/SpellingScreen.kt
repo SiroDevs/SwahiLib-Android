@@ -29,6 +29,8 @@ import androidx.navigation.NavHostController
 import com.swahilib.core.common.utils.Instructions
 import com.swahilib.core.engagement.model.Difficulty
 import com.swahilib.core.ui.components.action.AppTopBar
+import com.swahilib.core.ui.components.game.AutoAdvanceDelay
+import com.swahilib.core.ui.components.game.AutoAdvanceEffect
 import com.swahilib.core.ui.components.game.GameBottomBar
 import com.swahilib.core.ui.components.game.GameExitDialog
 import com.swahilib.core.ui.components.game.GameFinished
@@ -62,6 +64,15 @@ fun SpellingScreen(
 
     val questionId = (state as? SpellingUiState.Playing)?.question?.id
     var typed by remember(questionId) { mutableStateOf("") }
+    val playing = state as? SpellingUiState.Playing
+    AutoAdvanceEffect(
+        gamePace = viewModel.gamePace,
+        ready = playing != null && !playing.locked && !playing.paused &&
+            typed.length >= playing.question.answer.length,
+        stepKey = playing?.index,
+        delayMs = AutoAdvanceDelay.INPUT,
+        onAdvance = { viewModel.submit(typed); viewModel.continueToNext() },
+    )
 
     if (showRestart) {
         GameRestartDialog(

@@ -24,6 +24,8 @@ import com.swahilib.core.engagement.model.Difficulty
 import com.swahilib.core.games.model.QuizFormat
 import com.swahilib.core.ui.components.action.AppTopBar
 import com.swahilib.core.ui.components.game.CelebrationOverlay
+import com.swahilib.core.ui.components.game.AutoAdvanceDelay
+import com.swahilib.core.ui.components.game.AutoAdvanceEffect
 import com.swahilib.core.ui.components.game.GameBottomBar
 import com.swahilib.core.ui.components.game.GameExitDialog
 import com.swahilib.core.ui.components.game.GameRestartDialog
@@ -70,6 +72,26 @@ fun QuizScreen(
     var selectedOptionId by remember(questionId) { mutableStateOf<String?>(null) }
     var typedText by remember(questionId) { mutableStateOf("") }
     var matchedPairs by remember(questionId) { mutableStateOf<Map<String, String>>(emptyMap()) }
+    val playing = state as? QuizUiState.Playing
+    AutoAdvanceEffect(
+        gamePace = viewModel.gamePace,
+        ready = playing != null && !playing.answered && !playing.paused && when (playing.question.format) {
+            QuizFormat.MULTIPLE_CHOICE, QuizFormat.TRUE_FALSE -> selectedOptionId != null
+            QuizFormat.FILL_IN_BLANK -> typedText.length >= (playing.question.expectedText?.length ?: Int.MAX_VALUE)
+            QuizFormat.MATCH_WORDS -> matchedPairs.size == playing.question.matchLeft.size
+        },
+        stepKey = Triple(playing?.index, selectedOptionId, matchedPairs.size),
+        delayMs = AutoAdvanceDelay.INPUT,
+        onAdvance = {
+            when (playing?.question?.format) {
+                QuizFormat.MULTIPLE_CHOICE, QuizFormat.TRUE_FALSE -> selectedOptionId?.let(viewModel::submitChoice)
+                QuizFormat.FILL_IN_BLANK -> viewModel.submitTyped(typedText)
+                QuizFormat.MATCH_WORDS -> viewModel.submitMatches(matchedPairs)
+                null -> Unit
+            }
+            viewModel.continueToNext()
+        },
+    )
 
     LaunchedEffect(state) {
         if (state is QuizUiState.Finished) showCelebration = true

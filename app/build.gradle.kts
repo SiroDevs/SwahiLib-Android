@@ -46,8 +46,8 @@ android {
 
     defaultConfig {
         applicationId = "com.swahilib"
-        versionCode = 201
-        versionName = "1.0.201"
+        versionCode = 202
+        versionName = "1.0.202"
         minSdk = 26
         targetSdk = 37
 

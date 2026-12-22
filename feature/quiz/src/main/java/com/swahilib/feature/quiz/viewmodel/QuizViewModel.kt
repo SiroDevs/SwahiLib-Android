@@ -18,6 +18,7 @@ import com.swahilib.core.games.generator.QuizGenerator
 import com.swahilib.core.games.model.QuizAnswer
 import com.swahilib.core.games.model.QuizQuestion
 import com.swahilib.core.ui.components.game.GameSound
+import com.swahilib.core.ui.components.game.GamePace
 import com.swahilib.core.ui.components.game.GameSoundPlayer
 import com.swahilib.feature.quiz.utils.QuizSnapshot
 import com.swahilib.feature.quiz.utils.QuizUiState
@@ -42,6 +43,7 @@ class QuizViewModel @Inject constructor(
     private val engageRepo: EngagementRepo,
     private val gameProgressRepo: GameProgressRepo,
     val soundPlayer: GameSoundPlayer,
+    val gamePace: GamePace,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<QuizUiState>(QuizUiState.Loading)

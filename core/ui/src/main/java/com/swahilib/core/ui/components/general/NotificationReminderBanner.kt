@@ -39,12 +39,8 @@ import androidx.compose.ui.unit.dp
 import com.swahilib.core.data.notifications.NotificationPermission
 import com.swahilib.core.data.repos.utils.PrefsRepo
 
-private object NotifBannerSessionState {
-    var dismissedThisSession = false
-}
-
 fun shouldShowNotifBanner(prefsRepo: PrefsRepo, context: android.content.Context): Boolean {
-    if (NotifBannerSessionState.dismissedThisSession) return false
+    if (prefsRepo.isNotifNagSnoozed()) return false
     val permDenied = !NotificationPermission.isGranted(context)
     val bothEnabled = prefsRepo.wordNotifEnabled && prefsRepo.proverbNotifEnabled
     return permDenied || !bothEnabled
@@ -146,7 +142,7 @@ fun NotificationReminderBanner(
 
                 Button(
                     onClick = {
-                        NotifBannerSessionState.dismissedThisSession = true
+                        prefsRepo.recordNotifNagShown()
                         visible = false
                     },
                     colors = ButtonDefaults.buttonColors(

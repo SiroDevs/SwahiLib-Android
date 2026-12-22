@@ -1,13 +1,17 @@
 package com.swahilib.feature.settings.view.screen
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -17,8 +21,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.swahilib.core.ui.components.action.AppTopBar
+import com.swahilib.feature.settings.R
 import com.swahilib.feature.settings.viewmodel.GameSettingsViewModel
 
 /**
@@ -34,6 +42,7 @@ fun GameSettingsScreen(
     val soundPlayer = viewModel.soundPlayer
     var musicOn by remember { mutableStateOf(soundPlayer.musicEnabled) }
     var sfxOn by remember { mutableStateOf(soundPlayer.sfxEnabled) }
+    var autoAdvance by remember { mutableStateOf(viewModel.gamePace.autoAdvance) }
 
     Scaffold(
         topBar = {
@@ -61,6 +70,35 @@ fun GameSettingsScreen(
                     Switch(checked = sfxOn, onCheckedChange = { sfxOn = it; soundPlayer.sfxEnabled = it })
                 },
             )
+            Text(
+                stringResource(R.string.game_pace_section),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 4.dp),
+            )
+            PaceOption(!autoAdvance, R.string.game_pace_own_title, R.string.game_pace_own_subtitle) {
+                autoAdvance = false
+                viewModel.gamePace.autoAdvance = false
+            }
+            PaceOption(autoAdvance, R.string.game_pace_game_title, R.string.game_pace_game_subtitle) {
+                autoAdvance = true
+                viewModel.gamePace.autoAdvance = true
+            }
         }
     }
+}
+
+@Composable
+private fun PaceOption(
+    selected: Boolean,
+    @StringRes title: Int,
+    @StringRes subtitle: Int,
+    onSelect: () -> Unit,
+) {
+    ListItem(
+        leadingContent = { RadioButton(selected = selected, onClick = null) },
+        headlineContent = { Text(stringResource(title)) },
+        supportingContent = { Text(stringResource(subtitle)) },
+        modifier = Modifier.selectable(selected = selected, role = Role.RadioButton, onClick = onSelect),
+    )
 }

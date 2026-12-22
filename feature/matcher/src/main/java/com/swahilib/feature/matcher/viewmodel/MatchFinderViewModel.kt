@@ -9,6 +9,7 @@ import com.swahilib.core.games.engine.MatchFinderScorer
 import com.swahilib.core.games.model.AnagramCatalogue
 import com.swahilib.core.games.model.SubmitOutcome
 import com.swahilib.core.ui.components.game.GameSound
+import com.swahilib.core.ui.components.game.GamePace
 import com.swahilib.core.ui.components.game.GameSoundPlayer
 import com.swahilib.feature.matcher.utils.MatchFeedback
 import com.swahilib.feature.matcher.utils.MatchFinderInput
@@ -26,6 +27,7 @@ class MatchFinderViewModel @Inject constructor(
     private val starter: MatchFinderSessionStarter,
     private val recorder: MatchFinderRecorder,
     val soundPlayer: GameSoundPlayer,
+    val gamePace: GamePace,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<MatchFinderUiState>(MatchFinderUiState.Loading)

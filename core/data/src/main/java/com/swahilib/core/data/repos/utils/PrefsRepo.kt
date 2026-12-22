@@ -13,6 +13,8 @@ import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
 
+private const val NOTIF_NAG_COOLDOWN_MS = 3 * 24 * 60 * 60 * 1000L
+
 @Singleton
 class PrefsRepo @Inject constructor(
     @ApplicationContext context: Context
@@ -151,6 +153,10 @@ class PrefsRepo @Inject constructor(
         get() = prefs.getBoolean(PrefConstants.GAME_SFX_ENABLED, true)
         set(value) = prefs.edit { putBoolean(PrefConstants.GAME_SFX_ENABLED, value) }
 
+    var gameAutoAdvance: Boolean
+        get() = prefs.getBoolean(PrefConstants.GAME_AUTO_ADVANCE, true)
+        set(value) = prefs.edit { putBoolean(PrefConstants.GAME_AUTO_ADVANCE, value) }
+
     var notifNagLastShownAt: Long
         get() = prefs.getLong(PrefConstants.NOTIF_NAG_LAST_SHOWN_AT, 0L)
         set(value) = prefs.edit { putLong(PrefConstants.NOTIF_NAG_LAST_SHOWN_AT, value) }
@@ -159,10 +165,13 @@ class PrefsRepo @Inject constructor(
         get() = prefs.getBoolean(PrefConstants.NOTIF_NAG_DISMISSED_PERMANENTLY, false)
         set(value) = prefs.edit { putBoolean(PrefConstants.NOTIF_NAG_DISMISSED_PERMANENTLY, value) }
 
+    // True for three days after the user last tapped "Baadaye" on the notification reminder.
+    fun isNotifNagSnoozed(): Boolean =
+        System.currentTimeMillis() - notifNagLastShownAt < NOTIF_NAG_COOLDOWN_MS
+
     fun shouldShowNotifNag(notificationsGranted: Boolean): Boolean {
         if (notificationsGranted || notifNagDismissedPermanently) return false
-        val threeDaysMs = 3 * 24 * 60 * 60 * 1000L
-        return System.currentTimeMillis() - notifNagLastShownAt >= threeDaysMs
+        return !isNotifNagSnoozed()
     }
 
     fun recordNotifNagShown() {
