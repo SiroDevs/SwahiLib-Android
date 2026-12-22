@@ -5,4 +5,6 @@
     <string name="game_pace_own_subtitle">Tap Continue yourself to move to the next question</string>
     <string name="game_pace_game_title">Game pace</string>
     <string name="game_pace_game_subtitle">The game moves on by itself as soon as you finish a task, like picking all the letters of a word</string>
+    <string name="game_hints_title">Hints (Vidokezo)</string>
+    <string name="game_hints_subtitle">When off, the Hint button only appears, shimmering, in the last 20 seconds of a question</string>
 </resources>

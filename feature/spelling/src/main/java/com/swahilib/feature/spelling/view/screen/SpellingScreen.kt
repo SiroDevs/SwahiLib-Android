@@ -178,6 +178,7 @@ fun SpellingScreen(
                         onTypedChange = { typed = it },
                         onHint = viewModel::useHint,
                         onTogglePause = viewModel::togglePause,
+                        gamePace = viewModel.gamePace,
                     )
                 }
 

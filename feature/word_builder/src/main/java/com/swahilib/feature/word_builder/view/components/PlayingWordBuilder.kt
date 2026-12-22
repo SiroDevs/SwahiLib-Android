@@ -22,6 +22,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.swahilib.core.ui.components.game.AndroidPauseOverlay
+import com.swahilib.core.ui.components.game.GamePace
+import com.swahilib.core.ui.components.game.HintButton
 import com.swahilib.feature.word_builder.utils.WordBuilderUiState
 
 @Composable
@@ -31,6 +33,7 @@ fun PlayingWordBuilder(
     onClear: () -> Unit,
     onHint: () -> Unit,
     onTogglePause: () -> Unit,
+    gamePace: GamePace,
 ) {
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().padding(20.dp)) {
@@ -72,7 +75,14 @@ fun PlayingWordBuilder(
 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedButton(onClick = onClear, enabled = !state.locked && !state.paused, modifier = Modifier.weight(1f)) { Text("Futa") }
-                OutlinedButton(onClick = onHint, enabled = !state.locked && !state.paused, modifier = Modifier.weight(1f)) { Text("Kidokezo") }
+                HintButton(
+                    label = "Kidokezo",
+                    gamePace = gamePace,
+                    secondsRemaining = state.secondsRemaining,
+                    available = !state.locked && !state.paused,
+                    onClick = onHint,
+                    modifier = Modifier.weight(1f),
+                )
             }
         }
 

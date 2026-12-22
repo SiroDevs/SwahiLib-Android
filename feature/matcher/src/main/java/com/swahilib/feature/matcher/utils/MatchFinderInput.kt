@@ -36,7 +36,7 @@ object MatchFinderInput {
     }
 
     fun isComplete(state: Playing): Boolean =
-        state.pickedIndices.size == state.round.scrambledLetters.size
+        state.pickedIndices.size == state.round.letters.size
 
     fun submit(state: Playing): SubmitResult {
         val submission = MatchFinderScorer.submit(state.round, state.assembled)

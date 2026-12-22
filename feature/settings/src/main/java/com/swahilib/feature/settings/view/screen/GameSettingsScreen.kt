@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material3.Icon
@@ -43,6 +44,7 @@ fun GameSettingsScreen(
     var musicOn by remember { mutableStateOf(soundPlayer.musicEnabled) }
     var sfxOn by remember { mutableStateOf(soundPlayer.sfxEnabled) }
     var autoAdvance by remember { mutableStateOf(viewModel.gamePace.autoAdvance) }
+    var alwaysShowHints by remember { mutableStateOf(viewModel.gamePace.alwaysShowHints) }
 
     Scaffold(
         topBar = {
@@ -68,6 +70,17 @@ fun GameSettingsScreen(
                 supportingContent = { Text("Sauti fupi za vitendo kama vile kugusa na kuwasilisha") },
                 trailingContent = {
                     Switch(checked = sfxOn, onCheckedChange = { sfxOn = it; soundPlayer.sfxEnabled = it })
+                },
+            )
+            ListItem(
+                leadingContent = { Icon(Icons.Default.Lightbulb, contentDescription = null) },
+                headlineContent = { Text(stringResource(R.string.game_hints_title)) },
+                supportingContent = { Text(stringResource(R.string.game_hints_subtitle)) },
+                trailingContent = {
+                    Switch(
+                        checked = alwaysShowHints,
+                        onCheckedChange = { alwaysShowHints = it; viewModel.gamePace.alwaysShowHints = it },
+                    )
                 },
             )
             Text(

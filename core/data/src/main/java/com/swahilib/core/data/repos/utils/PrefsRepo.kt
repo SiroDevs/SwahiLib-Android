@@ -157,6 +157,10 @@ class PrefsRepo @Inject constructor(
         get() = prefs.getBoolean(PrefConstants.GAME_AUTO_ADVANCE, true)
         set(value) = prefs.edit { putBoolean(PrefConstants.GAME_AUTO_ADVANCE, value) }
 
+    var gameAlwaysShowHints: Boolean
+        get() = prefs.getBoolean(PrefConstants.GAME_ALWAYS_SHOW_HINTS, false)
+        set(value) = prefs.edit { putBoolean(PrefConstants.GAME_ALWAYS_SHOW_HINTS, value) }
+
     var notifNagLastShownAt: Long
         get() = prefs.getLong(PrefConstants.NOTIF_NAG_LAST_SHOWN_AT, 0L)
         set(value) = prefs.edit { putLong(PrefConstants.NOTIF_NAG_LAST_SHOWN_AT, value) }

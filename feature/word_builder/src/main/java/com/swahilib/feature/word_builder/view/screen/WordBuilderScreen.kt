@@ -181,6 +181,7 @@ fun WordBuilderScreen(
                         onClear = viewModel::clearPicks,
                         onHint = viewModel::useHint,
                         onTogglePause = viewModel::togglePause,
+                        gamePace = viewModel.gamePace,
                     )
                 }
 

@@ -161,6 +161,7 @@ fun MatchFinderScreen(
                         onClear = viewModel::clearLetters,
                         onHint = viewModel::showHint,
                         onTogglePause = viewModel::togglePause,
+                        gamePace = viewModel.gamePace,
                     )
                 }
                 is MatchFinderUiState.Finished -> FinishedContent(s, viewModel, navController)

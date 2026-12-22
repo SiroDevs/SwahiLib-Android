@@ -45,10 +45,6 @@ class MatchFinderGenerator @Inject constructor(
 
     private fun AnagramGroup.toRound(random: Random): MatchFinderRound {
         val prompt = words.random(random)
-        return MatchFinderRound(
-            prompt = prompt,
-            answers = words.filter { it != prompt },
-            scrambledLetters = prompt.text.toList().shuffled(random),
-        )
+        return MatchFinderRound(prompt = prompt, answers = words.filter { it != prompt })
     }
 }
