@@ -87,13 +87,8 @@ class ContentController(
         _allWords.value = wordRepo.fetchLocalData().sortedBy { it.title?.lowercase() }
         _filteredWords.value = _allWords.value
 
-        if (prefsRepo.isDataLoaded && _allWords.value.isNotEmpty()) {
-            _uiState.tryEmit(UiState.Filtered)
-        } else if (!prefsRepo.isDataLoaded) {
-            _uiState.tryEmit(UiState.Loading)
-        } else {
-            _uiState.tryEmit(UiState.Filtered)
-        }
+        val isContentReady = prefsRepo.isDataLoaded || _allWords.value.isNotEmpty()
+        _uiState.tryEmit(if (isContentReady) UiState.Filtered else UiState.Loading)
     }
 
     private fun observeInstallSyncWorker() {
@@ -111,12 +106,8 @@ class ContentController(
                             }
                             WorkInfo.State.FAILED,
                             WorkInfo.State.CANCELLED -> {
-                                if (_allWords.value.isEmpty() && _allIdioms.value.isEmpty() &&
-                                    _allProverbs.value.isEmpty() && _allSayings.value.isEmpty()) {
-                                    _uiState.tryEmit(UiState.Filtered)
-                                } else {
-                                    _uiState.tryEmit(UiState.Error("Failed to load data"))
-                                }
+                                loadFromDb()
+                                _uiState.tryEmit(UiState.Filtered)
                                 return@collect
                             }
                             WorkInfo.State.RUNNING,

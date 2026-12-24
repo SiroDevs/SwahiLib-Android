@@ -191,7 +191,6 @@ private fun FinishedContent(
         unlockedAchievements = state.unlockedAchievements,
         soundPlayer = viewModel.soundPlayer,
         onPlayAgain = viewModel::showLevelSelect,
-        onNextLevel = if (state.leveledUp) viewModel::startNextLevel else null,
         onDone = { navController.popBackStack() },
         extraContent = {
             AnimatedVisibility(visible = state.leveledUp) {

@@ -21,9 +21,9 @@ class ProverbRepo @Inject constructor(
     suspend fun fetchRemoteData(): Result<Int> = withContext(Dispatchers.IO) {
         runCatching {
             val dtos = api.fetchJson<ProverbDto>(KamusiApi.Endpoint.PROVERBS)
-                ?: return@runCatching 0
+                ?: error("Proverb download failed")
             val entities = dtos.map(MapDtoToEntity::mapToEntity)
-            proverbsDao.insertAll(entities)
+            proverbsDao.insertKeepingLikes(entities)
             Log.d(TAG, "✅ ${entities.size} proverbs seeded")
             entities.size
         }.onFailure { Log.e(TAG, "❌ fetchRemoteData failed: ${it.message}", it) }

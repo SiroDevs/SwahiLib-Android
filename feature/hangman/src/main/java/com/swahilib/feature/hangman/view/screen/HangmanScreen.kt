@@ -69,8 +69,13 @@ fun HangmanScreen(
 
     val isPlaying = state is HangmanUiState.Playing
     val playing = state as? HangmanUiState.Playing
-    val advanceDelay = if (playing?.round?.isWon == true) AutoAdvanceDelay.RESULT else AutoAdvanceDelay.REVEAL
-    AutoAdvanceEffect(viewModel.gamePace, playing?.round?.isOver == true && !playing.paused, playing?.index, advanceDelay, viewModel::continueToNext)
+    AutoAdvanceEffect(
+        gamePace = viewModel.gamePace,
+        ready = playing != null && playing.round.isOver && !playing.paused,
+        stepKey = playing?.index,
+        delayMs = if (playing?.round?.isWon == true) AutoAdvanceDelay.RESULT else AutoAdvanceDelay.REVEAL,
+        onAdvance = viewModel::continueToNext,
+    )
     BackHandler(enabled = isPlaying) { showExit = true }
 
     if (showRestart) {
@@ -187,7 +192,6 @@ fun HangmanScreen(
                     unlockedAchievements = s.unlockedAchievements,
                     soundPlayer = viewModel.soundPlayer,
                     onPlayAgain = { viewModel.backToLevelSelect() },
-                    onNextLevel = if (s.leveledUp) viewModel::startNextLevel else null,
                     onDone = { navController.popBackStack() },
                     extraContent = {
                         AnimatedVisibility(visible = s.leveledUp) {

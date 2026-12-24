@@ -19,7 +19,6 @@ import com.swahilib.core.games.model.WordRoundResult
 import com.swahilib.core.ui.components.game.GameLevelUiModel
 import com.swahilib.core.ui.components.game.GameSound
 import com.swahilib.core.ui.components.game.GamePace
-import com.swahilib.core.ui.components.game.GameTries
 import com.swahilib.core.ui.components.game.GameSoundPlayer
 import com.swahilib.feature.word_builder.utils.WordBuilderSnapshot
 import com.swahilib.feature.word_builder.utils.WordBuilderUiState
@@ -111,10 +110,6 @@ class WordBuilderViewModel @Inject constructor(
         }
     }
 
-    fun startNextLevel() {
-        (_uiState.value as? WordBuilderUiState.Finished)?.level?.let { chooseLevel(it + 1) }
-    }
-
     private suspend fun beginSession(level: Int?, resume: Boolean, practice: Boolean) {
         startedAtMs = System.currentTimeMillis()
         val progress = gameProgressRepo.getProgress(gameType)
@@ -203,18 +198,8 @@ class WordBuilderViewModel @Inject constructor(
     fun submit() {
         val state = _uiState.value as? WordBuilderUiState.Playing ?: return
         if (state.locked || state.paused) return
-        if (retryAfterWrong(state)) return
         soundPlayer.play(GameSound.SUBMIT)
         recordRound(state, gaveUp = false)
-    }
-
-    // Gives another try on the same question while tries remain; returns true when it did.
-    private fun retryAfterWrong(state: WordBuilderUiState.Playing): Boolean {
-        if (WordScorer.checkAnswer(state.word, state.assembled, state.hintsUsed, 0).correct) return false
-        val triesLeft = GameTries.afterWrong(state.triesLeft, gamePace.maxTries) ?: return false
-        soundPlayer.play(GameSound.WRONG)
-        _uiState.value = state.copy(pickedIndices = state.pickedIndices.take(state.revealedCount), triesLeft = triesLeft)
-        return true
     }
 
     private fun recordRound(state: WordBuilderUiState.Playing, gaveUp: Boolean) {
@@ -264,7 +249,6 @@ class WordBuilderViewModel @Inject constructor(
                 roundIndex = nextIndex,
                 pickedIndices = emptyList(),
                 revealedCount = 0,
-                triesLeft = null,
                 hintsUsed = 0,
                 locked = false,
                 secondsRemaining = totalSeconds,
@@ -380,7 +364,7 @@ class WordBuilderViewModel @Inject constructor(
             var leveledUp = false
             if (state.level != null) {
                 val before = gameProgressRepo.getProgress(gameType)
-                leveledUp = state.level >= before.highestUnlockedLevel && state.level < GameLevelConfig.LEVEL_COUNT
+                leveledUp = state.level >= before.highestUnlockedLevel
                 gameProgressRepo.completeLevel(gameType, state.level, state.livePoints)
                 soundPlayer.play(GameSound.LEVEL_COMPLETE)
             } else {

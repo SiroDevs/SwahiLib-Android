@@ -63,7 +63,7 @@ fun SpellingScreen(
     val isPlaying = state is SpellingUiState.Playing
     BackHandler(enabled = isPlaying) { showExit = true }
 
-    val questionId = (state as? SpellingUiState.Playing)?.let { "${it.question.id}-${it.triesLeft}" }
+    val questionId = (state as? SpellingUiState.Playing)?.question?.id
     var typed by remember(questionId) { mutableStateOf("") }
     val playing = state as? SpellingUiState.Playing
     AutoAdvanceEffect(
@@ -195,7 +195,6 @@ fun SpellingScreen(
                     unlockedAchievements = s.unlockedAchievements,
                     soundPlayer = viewModel.soundPlayer,
                     onPlayAgain = { viewModel.backToLevelSelect() },
-                    onNextLevel = if (s.leveledUp) viewModel::startNextLevel else null,
                     onDone = { navController.popBackStack() },
                     reviewItems = {
                         items(s.questions.size) { i ->

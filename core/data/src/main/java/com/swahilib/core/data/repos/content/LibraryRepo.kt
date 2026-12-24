@@ -50,7 +50,7 @@ class LibraryRepo @Inject constructor(
             runCatching {
                 val collectionKey = endpoint.libraryCollectionKey
                     ?: error("${endpoint.name} is not a Library endpoint")
-                val raw = api.fetchRawJson(endpoint) ?: return@runCatching 0
+                val raw = api.fetchRawJson(endpoint) ?: error("${endpoint.path} download failed")
 
                 val count = when (collectionKey) {
                     LibraryKeys.CAPS -> LibraryMapper.mapCaps(raw)

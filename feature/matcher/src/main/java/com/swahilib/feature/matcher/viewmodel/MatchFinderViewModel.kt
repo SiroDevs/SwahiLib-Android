@@ -63,16 +63,18 @@ class MatchFinderViewModel @Inject constructor(
         }
     }
 
-    fun startPractice() { viewModelScope.launch { beginSession(level = 1, resume = false, practice = true) } }
+    fun startPractice() {
+        viewModelScope.launch { beginSession(level = 1, resume = false, practice = true) }
+    }
 
     fun chooseLevel(level: Int) {
         viewModelScope.launch {
-            if (recorder.canPlay(level)) beginSession(level, resume = true, practice = false) else soundPlayer.play(GameSound.LOCKED)
+            if (!recorder.canPlay(level)) {
+                soundPlayer.play(GameSound.LOCKED)
+                return@launch
+            }
+            beginSession(level = level, resume = true, practice = false)
         }
-    }
-
-    fun startNextLevel() {
-        (_uiState.value as? MatchFinderUiState.Finished)?.level?.let { chooseLevel(it + 1) }
     }
 
     fun showLevelSelect() {
@@ -84,7 +86,10 @@ class MatchFinderViewModel @Inject constructor(
     private suspend fun beginSession(level: Int?, resume: Boolean, practice: Boolean) {
         startedAtMs = System.currentTimeMillis()
         val started = starter.create(catalogue, level, difficulty, resume, practice)
-            ?: return run { _uiState.value = MatchFinderUiState.Empty }
+        if (started == null) {
+            _uiState.value = MatchFinderUiState.Empty
+            return
+        }
         contentSeed = started.seed
         soundPlayer.startMusic()
         _uiState.value = started.state
@@ -126,17 +131,14 @@ class MatchFinderViewModel @Inject constructor(
     }
 
     private fun submit(state: MatchFinderUiState.Playing) {
-        val result = MatchFinderInput.submit(state, gamePace.maxTries)
+        val result = MatchFinderInput.submit(state)
         _uiState.value = result.state
         when (result.outcome) {
             SubmitOutcome.CORRECT -> {
                 soundPlayer.play(GameSound.CORRECT)
                 stepTimer.stop()
             }
-            SubmitOutcome.WRONG -> {
-                soundPlayer.play(GameSound.WRONG)
-                if (result.state.round.isOver) stepTimer.stop()
-            }
+            SubmitOutcome.WRONG -> soundPlayer.play(GameSound.WRONG)
             SubmitOutcome.SAME_WORD -> Unit
         }
     }

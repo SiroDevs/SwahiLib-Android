@@ -21,7 +21,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.swahilib.core.ui.components.game.TriesLeftLabel
 import com.swahilib.core.ui.components.game.AndroidPauseOverlay
 import com.swahilib.core.ui.components.game.GamePace
 import com.swahilib.core.ui.components.game.HintButton
@@ -44,7 +43,6 @@ fun PlayingWordBuilder(
                 color = MaterialTheme.colorScheme.primary,
             )
             Spacer(Modifier.height(8.dp))
-            TriesLeftLabel(state.triesLeft, Modifier.padding(bottom = 8.dp))
             if (state.word.hint.isNotBlank()) {
                 Text(
                     state.word.hint,

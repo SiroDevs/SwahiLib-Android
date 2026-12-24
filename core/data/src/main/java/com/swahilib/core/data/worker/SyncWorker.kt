@@ -15,7 +15,10 @@ import com.swahilib.core.data.repos.content.WordRepo
 import com.swahilib.core.network.api.KamusiApi
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
+import java.util.concurrent.TimeUnit
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 
 @HiltWorker
@@ -32,63 +35,62 @@ class SyncWorker @AssistedInject constructor(
 ) : CoroutineWorker(context, workerParams) {
 
     override suspend fun doWork(): Result {
-        if (!NetworkUtils.isNetworkAvailable(context)) {
-            Log.w(TAG, "⚠️ No network — skipping sync")
-            return Result.success()
-        }
+        if (!isSyncDue()) return Result.success()
+        if (!NetworkUtils.isNetworkAvailable(context)) return retryOrFail()
 
         return try {
-            Log.d(TAG, "▶ SyncWorker starting")
-
-            coroutineScope {
+            val manifest = api.fetchManifest() ?: return retryOrFail()
+            val results = coroutineScope {
                 KamusiApi.Endpoint.entries.map { endpoint ->
-                    async { syncEndpoint(endpoint) }
-                }.forEach { it.await() }
+                    async { syncEndpoint(endpoint, manifest[endpoint.path]) }
+                }.awaitAll()
             }
+            if (results.any { !it }) return retryOrFail()
 
             prefsRepo.isDataLoaded = true
             prefsRepo.lastSyncedAt = System.currentTimeMillis()
-            Log.d(TAG, "✅ SyncWorker done")
             Result.success()
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
-            Log.e(TAG, "❌ SyncWorker failed: ${e.message}", e)
-            Result.retry()
+            Log.e(TAG, "SyncWorker failed: ${e.message}", e)
+            retryOrFail()
         }
     }
 
-    private suspend fun syncEndpoint(endpoint: KamusiApi.Endpoint) {
-        val storedETag = prefsRepo.getETag(endpoint)
-        val newETag = api.fetchETag(endpoint, storedETag)
+    // Limits update checks to once per interval after a complete sync.
+    private fun isSyncDue(): Boolean {
+        if (!prefsRepo.isDataLoaded) return true
+        val elapsedMillis = System.currentTimeMillis() - prefsRepo.lastSyncedAt
+        return elapsedMillis !in 0 until SYNC_INTERVAL_MILLIS
+    }
 
-        if (newETag == null) {
-            Log.d(TAG, "⏭ ${endpoint.path} — no changes")
-            return
+    private fun retryOrFail(): Result =
+        if (runAttemptCount < MAX_RETRIES) Result.retry() else Result.failure()
+
+    // Downloads a file only when its hash differs from the stored one.
+    private suspend fun syncEndpoint(endpoint: KamusiApi.Endpoint, latestHash: String?): Boolean {
+        if (latestHash == null) {
+            Log.w(TAG, "${endpoint.path} is missing from the manifest")
+            return false
         }
+        if (latestHash == prefsRepo.getContentHash(endpoint)) return true
 
-        Log.d(TAG, "⬇ ${endpoint.path} changed — downloading")
-        val success = when (endpoint) {
+        val isDownloaded = when (endpoint) {
             KamusiApi.Endpoint.WORDS -> wordRepo.fetchRemoteData().isSuccess
             KamusiApi.Endpoint.IDIOMS -> idiomRepo.fetchRemoteData().isSuccess
             KamusiApi.Endpoint.PROVERBS -> proverbRepo.fetchRemoteData().isSuccess
             KamusiApi.Endpoint.SAYINGS -> sayingRepo.fetchRemoteData().isSuccess
-            else -> if (endpoint.libraryCollectionKey != null) {
-                libraryRepo.fetchRemoteData(endpoint).isSuccess
-            } else {
-                Log.w(TAG, "⚠️ No sync handler registered for ${endpoint.path}")
-                false
-            }
+            else -> libraryRepo.fetchRemoteData(endpoint).isSuccess
         }
-
-        if (success) {
-            prefsRepo.setETag(endpoint, newETag)
-            Log.d(TAG, "💾 ${endpoint.path} ETag saved: $newETag")
-        } else {
-            Log.w(TAG, "⚠️ ${endpoint.path} seed failed — ETag not saved, will retry next launch")
-        }
+        if (isDownloaded) prefsRepo.setContentHash(endpoint, latestHash)
+        return isDownloaded
     }
 
     companion object {
         const val TAG = "SyncWorker"
         const val SYNC_WORK_NAME = "swahilib_sync"
+        private const val MAX_RETRIES = 3
+        private val SYNC_INTERVAL_MILLIS = TimeUnit.DAYS.toMillis(1)
     }
 }

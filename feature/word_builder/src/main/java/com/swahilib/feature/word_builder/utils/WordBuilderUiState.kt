@@ -30,7 +30,6 @@ sealed interface WordBuilderUiState {
         val secondsTotal: Int,
         val practice: Boolean = false,
         val paused: Boolean = false,
-        val triesLeft: Int? = null,
     ) : WordBuilderUiState {
         val assembled: String get() = pickedIndices.joinToString("") { word.scrambledLetters[it].toString() }
     }

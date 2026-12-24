@@ -10,8 +10,8 @@ import com.swahilib.core.games.model.SubmitOutcome
 
 object MatchFinderScorer {
 
-    // Checks a full attempt; the round fails once maxTries wrong attempts are used, and the hint unlocks earlier.
-    fun submit(round: MatchFinderRound, attempt: String, maxTries: Int): MatchFinderSubmission {
+    // Checks a full attempt; the hint unlocks by itself after repeated wrong attempts.
+    fun submit(round: MatchFinderRound, attempt: String): MatchFinderSubmission {
         val guess = attempt.uppercase()
         return when {
             round.isOver -> MatchFinderSubmission(round, SubmitOutcome.WRONG)
@@ -21,7 +21,7 @@ object MatchFinderScorer {
             else -> {
                 val attempts = round.attempts + 1
                 val unlocked = round.hintShown || attempts >= MatchFinderConfig.HINT_AFTER_WRONG_ATTEMPTS
-                MatchFinderSubmission(round.copy(attempts = attempts, hintShown = unlocked, failed = attempts >= maxTries), SubmitOutcome.WRONG)
+                MatchFinderSubmission(round.copy(attempts = attempts, hintShown = unlocked), SubmitOutcome.WRONG)
             }
         }
     }

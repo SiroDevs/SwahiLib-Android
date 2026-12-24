@@ -18,7 +18,6 @@ import com.swahilib.core.games.model.SentenceQuestion
 import com.swahilib.core.ui.components.game.GameLevelUiModel
 import com.swahilib.core.ui.components.game.GameSound
 import com.swahilib.core.ui.components.game.GamePace
-import com.swahilib.core.ui.components.game.GameTries
 import com.swahilib.core.ui.components.game.GameSoundPlayer
 import com.swahilib.feature.sentence_builder.utils.SentenceSnapshot
 import com.swahilib.feature.sentence_builder.utils.SentenceUiState
@@ -104,10 +103,6 @@ class SentenceBuilderViewModel @Inject constructor(
         }
     }
 
-    fun startNextLevel() {
-        (_uiState.value as? SentenceUiState.Finished)?.level?.let { chooseLevel(it + 1) }
-    }
-
     private suspend fun beginSession(level: Int?, resume: Boolean, practice: Boolean) {
         startedAtMs = System.currentTimeMillis()
         val progress = gameProgressRepo.getProgress(gameType)
@@ -180,14 +175,8 @@ class SentenceBuilderViewModel @Inject constructor(
     fun submit() {
         val state = _uiState.value as? SentenceUiState.Playing ?: return
         if (state.locked || state.paused || state.pickedIndices.size != state.question.shuffledWords.size) return
-        val correct = SentenceScorer.check(state.question, state.picked)
-        val triesLeft = if (correct) null else GameTries.afterWrong(state.triesLeft, gamePace.maxTries)
-        if (triesLeft != null) {
-            soundPlayer.play(GameSound.WRONG)
-            _uiState.value = state.copy(pickedIndices = emptyList(), triesLeft = triesLeft)
-            return
-        }
         soundPlayer.play(GameSound.SUBMIT)
+        val correct = SentenceScorer.check(state.question, state.picked)
         recordRound(state, correct)
     }
 
@@ -227,7 +216,7 @@ class SentenceBuilderViewModel @Inject constructor(
             finish(state)
         } else {
             val totalSeconds = state.secondsTotal
-            _uiState.value = state.copy(index = nextIndex, pickedIndices = emptyList(), triesLeft = null, locked = false, secondsRemaining = totalSeconds)
+            _uiState.value = state.copy(index = nextIndex, pickedIndices = emptyList(), locked = false, secondsRemaining = totalSeconds)
             stepTimer.start(totalSeconds)
         }
     }
@@ -340,7 +329,7 @@ class SentenceBuilderViewModel @Inject constructor(
             var leveledUp = false
             if (state.level != null) {
                 val before = gameProgressRepo.getProgress(gameType)
-                leveledUp = state.level >= before.highestUnlockedLevel && state.level < GameLevelConfig.LEVEL_COUNT
+                leveledUp = state.level >= before.highestUnlockedLevel
                 gameProgressRepo.completeLevel(gameType, state.level, state.livePoints)
                 soundPlayer.play(GameSound.LEVEL_COMPLETE)
             } else {

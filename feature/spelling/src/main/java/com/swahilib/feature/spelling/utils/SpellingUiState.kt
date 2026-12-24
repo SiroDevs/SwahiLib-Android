@@ -27,7 +27,6 @@ sealed interface SpellingUiState {
         val secondsTotal: Int,
         val practice: Boolean = false,
         val paused: Boolean = false,
-        val triesLeft: Int? = null,
     ) : SpellingUiState {
         val question: SpellingQuestion get() = questions[index]
         val hintText: String get() = question.answer.take(revealedLetters) +
