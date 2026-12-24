@@ -23,11 +23,12 @@ data class MatchFinderRound(
     val hintShown: Boolean = false,
     val solvedWith: String? = null,
     val timedOut: Boolean = false,
+    val failed: Boolean = false,
 ) {
     val letters: List<Char> get() = prompt.text.toList()
     val hint: String get() = answers.first().definition
     val isSolved: Boolean get() = solvedWith != null
-    val isOver: Boolean get() = isSolved || timedOut
+    val isOver: Boolean get() = isSolved || timedOut || failed
 }
 
 data class MatchFinderSubmission(

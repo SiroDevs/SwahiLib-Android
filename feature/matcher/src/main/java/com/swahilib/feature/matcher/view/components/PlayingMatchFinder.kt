@@ -26,9 +26,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.swahilib.core.games.model.MatchFinderRound
 import com.swahilib.core.ui.components.game.AndroidPauseOverlay
 import com.swahilib.core.ui.components.game.GamePace
 import com.swahilib.core.ui.components.game.HintButton
+import com.swahilib.core.ui.components.game.TriesLeftLabel
 import com.swahilib.core.ui.components.game.LetterTile
 import com.swahilib.feature.matcher.R
 import com.swahilib.feature.matcher.utils.MatchFeedback
@@ -65,6 +67,7 @@ fun PlayingMatchFinder(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(12.dp))
+            TriesLeftLabel(triesLeft(round, gamePace.maxTries), Modifier.padding(bottom = 8.dp))
             Text(
                 stringResource(R.string.matcher_prompt_meaning, round.prompt.definition),
                 style = MaterialTheme.typography.bodyLarge,
@@ -139,12 +142,15 @@ private fun FeedbackLine(feedback: MatchFeedback) {
 private fun HelpLine(state: MatchFinderUiState.Playing) {
     val round = state.round
     val text = when {
-        round.timedOut -> stringResource(R.string.matcher_answer_label, round.answers.joinToString(" / ") { it.text })
+        round.timedOut || round.failed -> stringResource(R.string.matcher_answer_label, round.answers.joinToString(" / ") { it.text })
         round.hintShown -> stringResource(R.string.matcher_hint_label, round.hint)
         else -> return
     }
     Text(text, style = MaterialTheme.typography.bodyMedium)
 }
+
+private fun triesLeft(round: MatchFinderRound, maxTries: Int): Int? =
+    (maxTries - round.attempts).takeIf { round.attempts > 0 && !round.isOver && it > 0 }
 
 private fun slotsText(state: MatchFinderUiState.Playing): String {
     val round = state.round

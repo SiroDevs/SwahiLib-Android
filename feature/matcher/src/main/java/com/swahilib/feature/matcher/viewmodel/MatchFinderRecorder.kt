@@ -131,7 +131,7 @@ class MatchFinderRecorder @Inject constructor(
             clear()
             return false
         }
-        val leveledUp = level >= gameProgressRepo.getProgress(gameType).highestUnlockedLevel
+        val leveledUp = level >= gameProgressRepo.getProgress(gameType).highestUnlockedLevel && level < GameLevelConfig.LEVEL_COUNT
         gameProgressRepo.completeLevel(gameType, level, state.livePoints)
         return leveledUp
     }

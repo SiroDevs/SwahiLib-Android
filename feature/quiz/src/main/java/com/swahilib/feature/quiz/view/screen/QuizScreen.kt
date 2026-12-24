@@ -69,7 +69,7 @@ fun QuizScreen(
     val isPlaying = state is QuizUiState.Playing
     BackHandler(enabled = isPlaying) { showExit = true }
 
-    val questionId = (state as? QuizUiState.Playing)?.question?.id
+    val questionId = (state as? QuizUiState.Playing)?.let { "${it.question.id}-${it.triesLeft}" }
     var selectedOptionId by remember(questionId) { mutableStateOf<String?>(null) }
     var typedText by remember(questionId) { mutableStateOf("") }
     var matchedPairs by remember(questionId) { mutableStateOf<Map<String, String>>(emptyMap()) }

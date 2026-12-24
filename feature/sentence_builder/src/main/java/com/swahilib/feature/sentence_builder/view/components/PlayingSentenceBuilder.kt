@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.swahilib.core.ui.components.game.TriesLeftLabel
 import com.swahilib.core.ui.components.game.AndroidPauseOverlay
 import com.swahilib.feature.sentence_builder.utils.SentenceUiState
 
@@ -44,6 +45,7 @@ fun PlayingSentenceBuilder(
                 color = MaterialTheme.colorScheme.primary,
             )
             Spacer(Modifier.height(8.dp))
+            TriesLeftLabel(state.triesLeft, Modifier.padding(bottom = 8.dp))
             Text(
                 "Panga maneno yafuatayo kuwa sentensi sahihi:",
                 style = MaterialTheme.typography.bodyMedium,

@@ -13,6 +13,7 @@ import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
 
+private const val DEFAULT_GAME_MAX_TRIES = 3
 private const val NOTIF_NAG_COOLDOWN_MS = 3 * 24 * 60 * 60 * 1000L
 
 @Singleton
@@ -160,6 +161,10 @@ class PrefsRepo @Inject constructor(
     var gameAlwaysShowHints: Boolean
         get() = prefs.getBoolean(PrefConstants.GAME_ALWAYS_SHOW_HINTS, false)
         set(value) = prefs.edit { putBoolean(PrefConstants.GAME_ALWAYS_SHOW_HINTS, value) }
+
+    var gameMaxTries: Int
+        get() = prefs.getInt(PrefConstants.GAME_MAX_TRIES, DEFAULT_GAME_MAX_TRIES)
+        set(value) = prefs.edit { putInt(PrefConstants.GAME_MAX_TRIES, value) }
 
     var notifNagLastShownAt: Long
         get() = prefs.getLong(PrefConstants.NOTIF_NAG_LAST_SHOWN_AT, 0L)

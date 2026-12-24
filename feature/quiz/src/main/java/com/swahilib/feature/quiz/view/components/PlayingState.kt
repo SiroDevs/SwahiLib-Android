@@ -26,6 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.swahilib.core.games.model.QuizFormat
 import com.swahilib.core.games.model.QuizQuestion
+import com.swahilib.core.ui.components.game.TriesLeftLabel
 import com.swahilib.core.ui.components.game.AndroidPauseOverlay
 import com.swahilib.feature.quiz.utils.QuizUiState
 
@@ -56,6 +57,7 @@ fun PlayingState(
                 color = MaterialTheme.colorScheme.primary,
             )
             Spacer(Modifier.height(20.dp))
+            TriesLeftLabel(state.triesLeft, Modifier.padding(bottom = 8.dp))
 
             Text(
                 question.prompt,

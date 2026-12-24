@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.swahilib.core.ui.components.game.TriesLeftLabel
 import com.swahilib.core.ui.components.game.AndroidPauseOverlay
 import com.swahilib.core.ui.components.game.GamePace
 import com.swahilib.core.ui.components.game.HintButton
@@ -38,6 +39,7 @@ fun PlayingSpelling(
                 color = MaterialTheme.colorScheme.primary,
             )
             Spacer(Modifier.height(16.dp))
+            TriesLeftLabel(state.triesLeft, Modifier.padding(bottom = 8.dp))
             Text(
                 "Andika neno la Kiswahili lenye maana:",
                 style = MaterialTheme.typography.bodyMedium,

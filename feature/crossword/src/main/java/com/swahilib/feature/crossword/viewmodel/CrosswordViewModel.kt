@@ -96,6 +96,10 @@ class CrosswordViewModel @Inject constructor(
         }
     }
 
+    fun startNextLevel() {
+        (_uiState.value as? CrosswordUiState.Finished)?.level?.let { chooseLevel(it + 1) }
+    }
+
     private suspend fun beginSession(level: Int?, resume: Boolean, practice: Boolean) {
         startedAtMs = System.currentTimeMillis()
         val progress = gameProgressRepo.getProgress(gameType)
@@ -307,7 +311,7 @@ class CrosswordViewModel @Inject constructor(
             var leveledUp = false
             if (state.level != null) {
                 val before = gameProgressRepo.getProgress(gameType)
-                leveledUp = state.level >= before.highestUnlockedLevel
+                leveledUp = state.level >= before.highestUnlockedLevel && state.level < GameLevelConfig.LEVEL_COUNT
                 gameProgressRepo.completeLevel(gameType, state.level, pointsEarned)
                 soundPlayer.play(GameSound.LEVEL_COMPLETE)
             } else {

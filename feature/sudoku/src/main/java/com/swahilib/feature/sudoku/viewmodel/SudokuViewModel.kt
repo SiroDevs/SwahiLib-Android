@@ -106,6 +106,10 @@ class SudokuViewModel @Inject constructor(
         }
     }
 
+    fun startNextLevel() {
+        (_uiState.value as? SudokuUiState.Finished)?.level?.let { chooseLevel(it + 1) }
+    }
+
     private suspend fun beginSession(level: Int?, resume: Boolean, practice: Boolean) {
         startedAtMs = System.currentTimeMillis()
         val progress = gameProgressRepo.getProgress(gameType)
@@ -336,7 +340,7 @@ class SudokuViewModel @Inject constructor(
             var leveledUp = false
             if (state.level != null) {
                 val before = gameProgressRepo.getProgress(gameType)
-                leveledUp = state.level >= before.highestUnlockedLevel
+                leveledUp = state.level >= before.highestUnlockedLevel && state.level < GameLevelConfig.LEVEL_COUNT
                 gameProgressRepo.completeLevel(gameType, state.level, state.livePoints)
             } else {
                 gameProgressRepo.clearSession(gameType)

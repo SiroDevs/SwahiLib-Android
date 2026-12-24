@@ -19,6 +19,7 @@ import com.swahilib.core.games.model.SpellingRoundResult
 import com.swahilib.core.ui.components.game.GameLevelUiModel
 import com.swahilib.core.ui.components.game.GameSound
 import com.swahilib.core.ui.components.game.GamePace
+import com.swahilib.core.ui.components.game.GameTries
 import com.swahilib.core.ui.components.game.GameSoundPlayer
 import com.swahilib.feature.spelling.utils.SpellingSnapshot
 import com.swahilib.feature.spelling.utils.SpellingUiState
@@ -104,6 +105,10 @@ class SpellingViewModel @Inject constructor(
         }
     }
 
+    fun startNextLevel() {
+        (_uiState.value as? SpellingUiState.Finished)?.level?.let { chooseLevel(it + 1) }
+    }
+
     private suspend fun beginSession(level: Int?, resume: Boolean, practice: Boolean) {
         startedAtMs = System.currentTimeMillis()
         val progress = gameProgressRepo.getProgress(gameType)
@@ -170,8 +175,18 @@ class SpellingViewModel @Inject constructor(
     fun submit(typed: String) {
         val state = _uiState.value as? SpellingUiState.Playing ?: return
         if (state.locked || state.paused) return
+        if (retryAfterWrong(state, typed)) return
         soundPlayer.play(GameSound.SUBMIT)
         recordRound(state, typed)
+    }
+
+    // Gives another try on the same question while tries remain; returns true when it did.
+    private fun retryAfterWrong(state: SpellingUiState.Playing, typed: String): Boolean {
+        if (SpellingScorer.checkAnswer(state.question, typed, state.revealedLetters).fullyCorrect) return false
+        val triesLeft = GameTries.afterWrong(state.triesLeft, gamePace.maxTries) ?: return false
+        soundPlayer.play(GameSound.WRONG)
+        _uiState.value = state.copy(triesLeft = triesLeft)
+        return true
     }
 
     private fun recordRound(state: SpellingUiState.Playing, typed: String) {
@@ -211,7 +226,7 @@ class SpellingViewModel @Inject constructor(
             finish(state)
         } else {
             val totalSeconds = state.secondsTotal
-            _uiState.value = state.copy(index = nextIndex, revealedLetters = 0, locked = false, secondsRemaining = totalSeconds)
+            _uiState.value = state.copy(index = nextIndex, revealedLetters = 0, triesLeft = null, locked = false, secondsRemaining = totalSeconds)
             stepTimer.start(totalSeconds)
         }
     }
@@ -324,7 +339,7 @@ class SpellingViewModel @Inject constructor(
             var leveledUp = false
             if (state.level != null) {
                 val before = gameProgressRepo.getProgress(gameType)
-                leveledUp = state.level >= before.highestUnlockedLevel
+                leveledUp = state.level >= before.highestUnlockedLevel && state.level < GameLevelConfig.LEVEL_COUNT
                 gameProgressRepo.completeLevel(gameType, state.level, state.livePoints)
                 soundPlayer.play(GameSound.LEVEL_COMPLETE)
             } else {

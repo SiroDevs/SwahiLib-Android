@@ -183,6 +183,7 @@ fun SudokuScreen(
                     unlockedAchievements = s.unlockedAchievements,
                     soundPlayer = viewModel.soundPlayer,
                     onPlayAgain = { viewModel.backToLevelSelect() },
+                    onNextLevel = if (s.leveledUp) viewModel::startNextLevel else null,
                     onDone = { navController.popBackStack() },
                     extraContent = {
                         AnimatedVisibility(visible = s.leveledUp) {

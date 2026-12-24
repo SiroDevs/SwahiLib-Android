@@ -19,6 +19,7 @@ import com.swahilib.core.games.model.QuizAnswer
 import com.swahilib.core.games.model.QuizQuestion
 import com.swahilib.core.ui.components.game.GameSound
 import com.swahilib.core.ui.components.game.GamePace
+import com.swahilib.core.ui.components.game.GameTries
 import com.swahilib.core.ui.components.game.GameSoundPlayer
 import com.swahilib.feature.quiz.utils.QuizSnapshot
 import com.swahilib.feature.quiz.utils.QuizUiState
@@ -195,9 +196,15 @@ class QuizViewModel @Inject constructor(
     private inline fun submit(judge: (QuizQuestion) -> QuizAnswer) {
         val state = _uiState.value as? QuizUiState.Playing ?: return
         if (state.answered || state.paused) return
+        val answer = judge(state.question)
+        val triesLeft = if (answer.correct) null else GameTries.afterWrong(state.triesLeft, gamePace.maxTries)
+        if (triesLeft != null) {
+            soundPlayer.play(GameSound.WRONG)
+            _uiState.value = state.copy(triesLeft = triesLeft)
+            return
+        }
         soundPlayer.play(GameSound.SUBMIT)
         stepTimer.stop()
-        val answer = judge(state.question)
         val newLivePoints =
             if (answer.correct) state.livePoints + QUIZ_POINTS_PER_CORRECT else state.livePoints
         val updated = state.copy(
@@ -235,7 +242,8 @@ class QuizViewModel @Inject constructor(
             _uiState.value = state.copy(
                 index = nextIndex,
                 secondsRemaining = QUIZ_STEP_SECONDS,
-                answered = false
+                answered = false,
+                triesLeft = null,
             )
             stepTimer.start(QUIZ_STEP_SECONDS)
         }

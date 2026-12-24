@@ -195,6 +195,7 @@ fun WordBuilderScreen(
                     unlockedAchievements = s.unlockedAchievements,
                     soundPlayer = viewModel.soundPlayer,
                     onPlayAgain = { viewModel.backToLevelSelect() },
+                    onNextLevel = if (s.leveledUp) viewModel::startNextLevel else null,
                     onDone = { navController.popBackStack() },
                     reviewItems = {
                         items(s.rounds) { (word, result) ->

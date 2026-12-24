@@ -49,6 +49,7 @@
             <option value="$PROJECT_DIR$/feature/idiom" />
             <option value="$PROJECT_DIR$/feature/library" />
             <option value="$PROJECT_DIR$/feature/likes" />
+            <option value="$PROJECT_DIR$/feature/matcher" />
             <option value="$PROJECT_DIR$/feature/progress" />
             <option value="$PROJECT_DIR$/feature/proverb" />
             <option value="$PROJECT_DIR$/feature/quiz" />

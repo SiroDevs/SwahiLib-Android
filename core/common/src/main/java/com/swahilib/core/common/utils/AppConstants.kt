@@ -73,6 +73,7 @@ object PrefConstants {
     const val GAME_SFX_ENABLED = "game_sfx_enabled"
     const val GAME_AUTO_ADVANCE = "game_auto_advance"
     const val GAME_ALWAYS_SHOW_HINTS = "game_always_show_hints"
+    const val GAME_MAX_TRIES = "game_max_tries"
 
     // ── Notification permission nag ──
     const val NOTIF_NAG_LAST_SHOWN_AT = "notif_nag_last_shown_at"

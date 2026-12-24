@@ -9,6 +9,7 @@ data class MatchFinderRoundSnapshot(
     val hintShown: Boolean,
     val solvedWith: String?,
     val timedOut: Boolean,
+    val failed: Boolean = false,
 )
 
 @Serializable
@@ -23,6 +24,7 @@ data class MatchFinderSnapshot(val roundsSoFar: List<MatchFinderRoundSnapshot>) 
                     hintShown = it.hintShown,
                     solvedWith = it.solvedWith,
                     timedOut = it.timedOut,
+                    failed = it.failed,
                 )
             } ?: round
         }
@@ -30,7 +32,7 @@ data class MatchFinderSnapshot(val roundsSoFar: List<MatchFinderRoundSnapshot>) 
     companion object {
         fun from(rounds: List<MatchFinderRound>, lastIndex: Int) = MatchFinderSnapshot(
             rounds.take(lastIndex + 1).map {
-                MatchFinderRoundSnapshot(it.attempts, it.hintShown, it.solvedWith, it.timedOut)
+                MatchFinderRoundSnapshot(it.attempts, it.hintShown, it.solvedWith, it.timedOut, it.failed)
             }
         )
     }

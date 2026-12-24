@@ -2,14 +2,18 @@ package com.swahilib.feature.settings.view.screen
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lightbulb
+import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material3.Icon
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -27,6 +31,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.swahilib.core.ui.components.action.AppTopBar
+import com.swahilib.core.ui.components.game.MAX_GAME_TRIES
+import com.swahilib.core.ui.components.game.MIN_GAME_TRIES
 import com.swahilib.feature.settings.R
 import com.swahilib.feature.settings.viewmodel.GameSettingsViewModel
 
@@ -45,6 +51,7 @@ fun GameSettingsScreen(
     var sfxOn by remember { mutableStateOf(soundPlayer.sfxEnabled) }
     var autoAdvance by remember { mutableStateOf(viewModel.gamePace.autoAdvance) }
     var alwaysShowHints by remember { mutableStateOf(viewModel.gamePace.alwaysShowHints) }
+    var maxTries by remember { mutableStateOf(viewModel.gamePace.maxTries) }
 
     Scaffold(
         topBar = {
@@ -81,6 +88,24 @@ fun GameSettingsScreen(
                         checked = alwaysShowHints,
                         onCheckedChange = { alwaysShowHints = it; viewModel.gamePace.alwaysShowHints = it },
                     )
+                },
+            )
+            ListItem(
+                leadingContent = { Icon(Icons.Default.Replay, contentDescription = null) },
+                headlineContent = { Text(stringResource(R.string.game_tries_title)) },
+                supportingContent = {
+                    Column {
+                        Text(stringResource(R.string.game_tries_subtitle))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
+                            (MIN_GAME_TRIES..MAX_GAME_TRIES).forEach { tries ->
+                                FilterChip(
+                                    selected = maxTries == tries,
+                                    onClick = { maxTries = tries; viewModel.gamePace.maxTries = tries },
+                                    label = { Text(tries.toString()) },
+                                )
+                            }
+                        }
+                    }
                 },
             )
             Text(

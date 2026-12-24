@@ -7,4 +7,6 @@
     <string name="game_pace_game_subtitle">Mchezo unaendelea wenyewe ukimaliza kazi, kama kuchagua herufi zote za neno</string>
     <string name="game_hints_title">Vidokezo</string>
     <string name="game_hints_subtitle">Vikizimwa, kitufe cha Kidokezo huonekana na kumetameta tu katika sekunde 20 za mwisho za swali</string>
+    <string name="game_tries_title">Majaribio kwa kila swali</string>
+    <string name="game_tries_subtitle">Mara ngapi unaweza kujaribu swali kabla mchezo kuendelea na swali linalofuata</string>
 </resources>

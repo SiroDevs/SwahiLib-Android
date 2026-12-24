@@ -30,6 +30,7 @@ sealed interface QuizUiState {
         val practice: Boolean = false,
         val paused: Boolean = false,
         val answered: Boolean = false,
+        val triesLeft: Int? = null,
     ) : QuizUiState {
         val question: QuizQuestion get() = quizSet.questions[index]
         val progressLabel: String get() = "Swali ${index + 1}/${quizSet.questions.size}"

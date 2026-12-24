@@ -29,8 +29,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.swahilib.core.ui.R
 import com.swahilib.core.engagement.model.Achievement
 import com.swahilib.core.ui.components.progress.AchievementUnlockBanner
 
@@ -50,6 +52,7 @@ fun GameFinished(
     modifier: Modifier = Modifier,
     reviewSectionTitle: String? = "Majibu",
     extraContent: (@Composable ColumnScope.() -> Unit)? = null,
+    onNextLevel: (() -> Unit)? = null,
 ) {
     var celebrating by remember { mutableStateOf(true) }
 
@@ -92,7 +95,12 @@ fun GameFinished(
                 if (level != null) {
                     OutlinedButton(onClick = { celebrating = false; onPlayAgain() }, modifier = Modifier.weight(1f)) { Text("Viwango") }
                 }
-                GameActionFab(text = "Sawa", onClick = { celebrating = false; onDone() }, modifier = Modifier.weight(1f), isContinue = true)
+                GameActionFab(
+                    text = if (onNextLevel != null) stringResource(R.string.game_next_level) else "Sawa",
+                    onClick = { celebrating = false; (onNextLevel ?: onDone)() },
+                    modifier = Modifier.weight(1f),
+                    isContinue = true,
+                )
             }
         }
         CelebrationOverlay(visible = celebrating, onDismiss = { celebrating = false }, soundPlayer = soundPlayer)

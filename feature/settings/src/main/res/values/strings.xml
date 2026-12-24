@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="game_pace_section">Playing pace</string>
-    <string name="game_pace_own_title">My own pace</string>
-    <string name="game_pace_own_subtitle">Tap Continue yourself to move to the next question</string>
-    <string name="game_pace_game_title">Game pace</string>
-    <string name="game_pace_game_subtitle">The game moves on by itself as soon as you finish a task, like picking all the letters of a word</string>
-    <string name="game_hints_title">Hints (Vidokezo)</string>
-    <string name="game_hints_subtitle">When off, the Hint button only appears, shimmering, in the last 20 seconds of a question</string>
+    <string name="game_pace_section">Kasi ya Kucheza</string>
+    <string name="game_pace_own_title">Kasi yangu mwenyewe</string>
+    <string name="game_pace_own_subtitle">Bonyeza Endelea mwenyewe kwenda swali linalofuata</string>
+    <string name="game_pace_game_title">Kasi ya mchezo</string>
+    <string name="game_pace_game_subtitle">Mchezo unaendelea wenyewe ukimaliza kazi, kama kuchagua herufi zote za neno</string>
+    <string name="game_hints_title">Vidokezo</string>
+    <string name="game_hints_subtitle">Vikizimwa, kitufe cha Kidokezo huonekana na kumetameta tu katika sekunde 20 za mwisho za swali</string>
+    <string name="game_tries_title">Majaribio kwa kila swali</string>
+    <string name="game_tries_subtitle">Mara ngapi unaweza kujaribu swali kabla mchezo kuendelea na swali linalofuata</string>
 </resources>

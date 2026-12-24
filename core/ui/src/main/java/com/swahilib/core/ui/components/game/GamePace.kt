@@ -5,6 +5,8 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 private const val HINT_TIME_THRESHOLD_SECONDS = 20
+const val MIN_GAME_TRIES = 1
+const val MAX_GAME_TRIES = 5
 
 // Player preferences for how games move on and when they offer hints.
 @Singleton
@@ -21,6 +23,12 @@ class GamePace @Inject constructor(
         get() = prefsRepo.gameAlwaysShowHints
         set(value) {
             prefsRepo.gameAlwaysShowHints = value
+        }
+
+    var maxTries: Int
+        get() = prefsRepo.gameMaxTries.coerceIn(MIN_GAME_TRIES, MAX_GAME_TRIES)
+        set(value) {
+            prefsRepo.gameMaxTries = value.coerceIn(MIN_GAME_TRIES, MAX_GAME_TRIES)
         }
 
     // With hints off, the hint button only appears once time is running out.
