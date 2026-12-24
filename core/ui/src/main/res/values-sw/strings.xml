@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_settings_description">Mipangilio ya Mchezo</string>
+    <string name="game_tries_left">Si sahihi. Majaribio yaliyobaki: %1$d</string>
+    <string name="game_next_level">Kiwango Kinachofuata</string>
 </resources>
