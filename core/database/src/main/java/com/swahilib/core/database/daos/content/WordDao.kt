@@ -20,6 +20,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
 import com.swahilib.core.database.entities.content.WordEntity
 import kotlinx.coroutines.flow.Flow
@@ -62,6 +63,16 @@ interface WordDao {
 
     @Query("SELECT * FROM words WHERE title IN (:titles)")
     fun getWordsByTitles(titles: List<String>): Flow<List<WordEntity>>
+
+    @Query("SELECT title FROM words WHERE liked = 1")
+    suspend fun getLikedTitles(): List<String?>
+
+    // Matches likes by title because rids shift when the content is re-sorted.
+    @Transaction
+    suspend fun insertKeepingLikes(words: List<WordEntity>) {
+        val likedTitles = getLikedTitles().toSet()
+        insertAll(words.map { it.copy(liked = it.title in likedTitles) })
+    }
 
     @Query("SELECT * FROM words")
     fun getAll(): Flow<List<WordEntity>>

@@ -1,6 +1,7 @@
 package com.swahilib.core.network.di
 
 import com.swahilib.core.common.utils.ApiConstants
+import com.swahilib.core.network.BuildConfig
 import com.swahilib.core.network.api.KamusiApi
 import com.swahilib.core.network.services.PaystackService
 import dagger.Module
@@ -26,7 +27,11 @@ object NetworkModule {
         val builder = OkHttpClient.Builder()
 
         val loggingInterceptor = HttpLoggingInterceptor().apply {
-            level = HttpLoggingInterceptor.Level.BODY
+            level = if (BuildConfig.DEBUG) {
+                HttpLoggingInterceptor.Level.BASIC
+            } else {
+                HttpLoggingInterceptor.Level.NONE
+            }
         }
         builder.addInterceptor(loggingInterceptor)
 

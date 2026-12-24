@@ -15,78 +15,39 @@ import javax.inject.Singleton
 class KamusiApi @Inject constructor(
     val client: OkHttpClient,
 ) {
-    suspend fun fetchETag(endpoint: Endpoint, storedETag: String?): String? =
+    // Returns the content hash of every synced file, keyed by path.
+    suspend fun fetchManifest(): Map<String, String>? {
+        val body = fetchRawJson(MANIFEST_PATH) ?: return null
+        return runCatching { Json.decodeFromString<Map<String, String>>(body) }
+            .onFailure { Log.e(TAG, "Invalid manifest: ${it.message}", it) }
+            .getOrNull()
+    }
+
+    // Downloads an endpoint and decodes it into a typed list.
+    suspend inline fun <reified T> fetchJson(endpoint: Endpoint): List<T>? {
+        val body = fetchRawJson(endpoint) ?: return null
+        val json = Json { ignoreUnknownKeys = true }
+        return runCatching { json.decodeFromString<List<T>>(body) }
+            .onFailure { Log.e(TAG, "Invalid JSON in ${endpoint.path}: ${it.message}", it) }
+            .getOrNull()
+    }
+
+    // Downloads the raw body, for collections whose shapes vary.
+    suspend fun fetchRawJson(endpoint: Endpoint): String? = fetchRawJson(endpoint.path)
+
+    private suspend fun fetchRawJson(path: String): String? =
         withContext(Dispatchers.IO) {
             try {
-                val request = Request.Builder()
-                    .url("${ApiConstants.KAMUSI_API}${endpoint.path}")
-                    .apply { if (storedETag != null) header("If-None-Match", storedETag) }
-                    .build()
-
-                client.newCall(request).execute().use { response ->
-                    when (response.code) {
-                        304 -> {
-                            Log.d(TAG, "✅ ${endpoint.path} unchanged (304)")
-                            null
-                        }
-
-                        200 -> {
-                            val etag = response.header("ETag")
-                            Log.d(TAG, "🔄 ${endpoint.path} changed — new ETag: $etag")
-                            etag
-                        }
-
-                        else -> {
-                            Log.w(TAG, "⚠️ ${endpoint.path} unexpected status ${response.code}")
-                            null
-                        }
-                    }
-                }
-            } catch (e: Exception) {
-                Log.e(TAG, "❌ ETag check failed for ${endpoint.path}: ${e.message}", e)
-                null
-            }
-        }
-
-    suspend inline fun <reified T> fetchJson(endpoint: Endpoint): List<T>? =
-        withContext(Dispatchers.IO) {
-            try {
-                val request =
-                    Request.Builder().url("${ApiConstants.KAMUSI_API}${endpoint.path}").build()
+                val request = Request.Builder().url("${ApiConstants.KAMUSI_API}$path").build()
                 client.newCall(request).execute().use { response ->
                     if (!response.isSuccessful) {
-                        Log.e(TAG, "❌ ${endpoint.path} fetch failed: ${response.code}")
-                        return@withContext null
-                    }
-                    val body = response.body.string() ?: return@withContext null
-                    val json = Json { ignoreUnknownKeys = true }
-                    json.decodeFromString<List<T>>(body)
-                }
-            } catch (e: Exception) {
-                Log.e(TAG, "❌ JSON fetch failed for ${endpoint.path}: ${e.message}", e)
-                null
-            }
-        }
-
-    /**
-     * Fetches the raw JSON body for an endpoint without decoding it into a typed list.
-     * Used for Library collections, whose shapes vary (flat array vs. grouped object,
-     * nested fields, ...) and are parsed per-collection by `LibraryMapper`.
-     */
-    suspend fun fetchRawJson(endpoint: Endpoint): String? =
-        withContext(Dispatchers.IO) {
-            try {
-                val request =
-                    Request.Builder().url("${ApiConstants.KAMUSI_API}${endpoint.path}").build()
-                client.newCall(request).execute().use { response ->
-                    if (!response.isSuccessful) {
-                        Log.e(TAG, "❌ ${endpoint.path} fetch failed: ${response.code}")
+                        Log.e(TAG, "$path fetch failed: ${response.code}")
                         return@withContext null
                     }
                     response.body.string()
                 }
             } catch (e: Exception) {
-                Log.e(TAG, "❌ raw fetch failed for ${endpoint.path}: ${e.message}", e)
+                Log.e(TAG, "$path fetch failed: ${e.message}", e)
                 null
             }
         }
@@ -127,5 +88,6 @@ class KamusiApi @Inject constructor(
 
     companion object {
         const val TAG = "KamusiApi"
+        private const val MANIFEST_PATH = "manifest.json"
     }
 }

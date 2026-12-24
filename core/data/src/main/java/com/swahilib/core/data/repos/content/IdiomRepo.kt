@@ -21,9 +21,9 @@ class IdiomRepo @Inject constructor(
     suspend fun fetchRemoteData(): Result<Int> = withContext(Dispatchers.IO) {
         runCatching {
             val dtos = api.fetchJson<IdiomDto>(KamusiApi.Endpoint.IDIOMS)
-                ?: return@runCatching 0
+                ?: error("Idiom download failed")
             val entities = dtos.map(MapDtoToEntity::mapToEntity)
-            idiomsDao.insertAll(entities)
+            idiomsDao.insertKeepingLikes(entities)
             Log.d(TAG, "✅ ${entities.size} idioms seeded")
             entities.size
         }.onFailure { Log.e(TAG, "❌ fetchRemoteData failed: ${it.message}", it) }

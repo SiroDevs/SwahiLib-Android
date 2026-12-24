@@ -67,6 +67,7 @@ object PrefConstants {
     const val NOTIF_WEEKLY_SUMMARY_MINUTE = "notif_weekly_summary_minute"
 
     const val DAILY_LOGIN_LAST_DATE = "daily_login_last_date"
+    const val GAME_MAX_TRIES = "game_max_tries"
 
     // ── Game audio ──
     const val GAME_MUSIC_ENABLED = "game_music_enabled"

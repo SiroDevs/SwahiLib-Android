@@ -170,7 +170,7 @@ jobs:
           artifacts/SwahiLib_Huawei_${{ needs.check-version.outputs.version_name }}.apk
 
   publish-github:
-    name: Publish to GitHub Release
+    name: Publish to GitHub
     needs:
       - check-version
       - build-huawei-apk

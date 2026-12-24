@@ -22,9 +22,9 @@ class WordRepo @Inject constructor(
     suspend fun fetchRemoteData(): Result<Int> = withContext(Dispatchers.IO) {
         runCatching {
             val dtos = api.fetchJson<WordDto>(KamusiApi.Endpoint.WORDS)
-                ?: return@runCatching 0
+                ?: error("Word download failed")
             val entities = dtos.map(MapDtoToEntity::mapToEntity)
-            wordsDao.insertAll(entities)
+            wordsDao.insertKeepingLikes(entities)
             Log.d(TAG, "✅ ${entities.size} words seeded")
             entities.size
         }.onFailure { Log.e(TAG, "❌ fetchRemoteData failed: ${it.message}", it) }

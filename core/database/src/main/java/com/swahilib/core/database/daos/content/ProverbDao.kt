@@ -20,6 +20,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
 import com.swahilib.core.database.entities.content.ProverbEntity
 import kotlinx.coroutines.flow.Flow
@@ -52,6 +53,16 @@ interface ProverbDao {
 
     @Query("SELECT * FROM proverbs WHERE title IN (:titles)")
     fun getProverbsByTitles(titles: List<String>): Flow<List<ProverbEntity>>
+
+    @Query("SELECT title FROM proverbs WHERE liked = 1")
+    suspend fun getLikedTitles(): List<String?>
+
+    // Matches likes by title because rids shift when the content is re-sorted.
+    @Transaction
+    suspend fun insertKeepingLikes(proverbs: List<ProverbEntity>) {
+        val likedTitles = getLikedTitles().toSet()
+        insertAll(proverbs.map { it.copy(liked = it.title in likedTitles) })
+    }
 
     @Query("SELECT * FROM proverbs")
     fun getAll(): Flow<List<ProverbEntity>>

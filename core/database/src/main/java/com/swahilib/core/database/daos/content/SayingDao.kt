@@ -20,6 +20,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
 import com.swahilib.core.database.entities.content.SayingEntity
 import kotlinx.coroutines.flow.Flow
@@ -52,6 +53,16 @@ interface SayingDao {
 
     @Query("SELECT * FROM sayings WHERE title IN (:titles)")
     fun getSayingsByTitles(titles: List<String>): Flow<List<SayingEntity>>
+
+    @Query("SELECT title FROM sayings WHERE liked = 1")
+    suspend fun getLikedTitles(): List<String?>
+
+    // Matches likes by title because rids shift when the content is re-sorted.
+    @Transaction
+    suspend fun insertKeepingLikes(sayings: List<SayingEntity>) {
+        val likedTitles = getLikedTitles().toSet()
+        insertAll(sayings.map { it.copy(liked = it.title in likedTitles) })
+    }
 
     @Query("SELECT * FROM sayings")
     fun getAll(): Flow<List<SayingEntity>>
